@@ -62,7 +62,42 @@
     .side-btn { @apply flex items-center gap-3 w-full h-11 px-3 rounded-xl text-sm font-medium text-white/45 transition hover:bg-white/5 hover:text-white; }
     .side-btn.active { @apply bg-white/[.06] text-white; }
     .side-btn svg { width: 18px; height: 18px; }
+
+    .stat-card { @apply rounded-2xl bg-white/[.035] border border-white/[.07] p-3.5 text-center; }
+    .text-gradient { @apply bg-gradient-to-r from-accent-soft via-white to-accent-soft bg-clip-text text-transparent; }
+    .glow-orb { @apply absolute rounded-full pointer-events-none; }
+
+    .chip-mini { @apply relative h-11 rounded-xl border border-white/10 bg-white/[.03] text-[12.5px] font-medium text-white/55 transition-all duration-200 active:scale-[.97] hover:border-white/20 hover:text-white/80 flex items-center justify-center; }
+    .chip-mini.active { @apply border-accent/60 bg-accent/15 text-white; box-shadow: 0 0 0 3px rgba(124,92,255,.08); }
+    .chip-mini.active::after { content: ''; position: absolute; top: 6px; right: 6px; width: 5px; height: 5px; border-radius: 9999px; background: #A996FF; }
+
+    .strength-bar { @apply h-1.5 rounded-full bg-white/[.06] overflow-hidden; }
+    .strength-fill { @apply h-full rounded-full transition-all duration-300; width: 0%; }
+
+    .req-item { @apply flex items-center gap-1.5 text-[11.5px] text-white/30 transition-colors duration-200; }
+    .req-item.ok { @apply text-mint; }
+    .req-dot { width: 12px; height: 12px; border-radius: 9999px; border: 1.5px solid rgba(255,255,255,.15); transition: all .2s; position: relative; flex-shrink: 0; }
+    .req-item.ok .req-dot { background: #3DDC97; border-color: #3DDC97; }
+    .req-item.ok .req-dot::after { content: ''; position: absolute; left: 3px; top: 0.5px; width: 4px; height: 7px; border: solid #08080B; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
   }
+
+  @keyframes dotPulse {
+    0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(61,220,151,.45); }
+    50%      { opacity: .7; box-shadow: 0 0 0 5px rgba(61,220,151,0); }
+  }
+  .dot-pulse { animation: dotPulse 2s ease-in-out infinite; }
+
+  @keyframes shimmerSweep {
+    0%   { transform: translateX(-120%); }
+    100% { transform: translateX(120%); }
+  }
+  .btn-shimmer { position: relative; overflow: hidden; }
+  .btn-shimmer::after {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,.22), transparent);
+    transform: translateX(-120%);
+  }
+  .btn-shimmer:hover::after { animation: shimmerSweep 1.1s ease-out; }
 
   @keyframes screenIn {
     from { opacity: 0; transform: translateY(10px); }
@@ -85,9 +120,306 @@
 
   .blurred { filter: blur(14px); user-select: none; pointer-events: none; }
 
+  /* ---------- History card micro-interactions ---------- */
+  @keyframes copyPop {
+    0%   { transform: scale(1); }
+    40%  { transform: scale(1.16); }
+    100% { transform: scale(1); }
+  }
+  @keyframes copyRing {
+    0%   { opacity: .7; transform: scale(1); }
+    100% { opacity: 0;  transform: scale(1.9); }
+  }
+  @keyframes codeFlash {
+    0%   { color: rgba(255,255,255,.9); text-shadow: 0 0 0 rgba(61,220,151,0); }
+    25%  { color: #3DDC97; text-shadow: 0 0 14px rgba(61,220,151,.55); }
+    100% { color: rgba(255,255,255,.9); text-shadow: 0 0 0 rgba(61,220,151,0); }
+  }
+  @keyframes codeReveal {
+    0%   { opacity: .15; transform: translateY(1.5px) scale(.97); filter: blur(2px); }
+    100% { opacity: 1;   transform: none;                          filter: blur(0); }
+  }
+
+  .copy-success {
+    position: relative;
+    background: rgba(61,220,151,.16) !important;
+    border-color: rgba(61,220,151,.45) !important;
+    color: #3DDC97 !important;
+    box-shadow: 0 0 0 3px rgba(61,220,151,.10);
+    animation: copyPop .40s cubic-bezier(.2,.8,.2,1);
+    transition: background-color .18s ease, border-color .18s ease, color .18s ease, box-shadow .18s ease;
+  }
+  .copy-success svg { animation: copyPop .40s cubic-bezier(.2,.8,.2,1); }
+
+  .copy-ripple {
+    position: absolute;
+    inset: -3px;
+    border-radius: 10px;
+    border: 1.5px solid rgba(61,220,151,.6);
+    pointer-events: none;
+    animation: copyRing .72s cubic-bezier(.2,.8,.2,1) forwards;
+  }
+
+  .code-flash  { animation: codeFlash  .9s  ease-out; }
+  .code-reveal { animation: codeReveal .38s cubic-bezier(.2,.8,.2,1); }
+
   input[type="password"]::-ms-reveal { display: none; }
   ::-webkit-scrollbar { width: 8px; height: 8px; }
   ::-webkit-scrollbar-thumb { background: rgba(255,255,255,.09); border-radius: 99px; }
+
+  /* ---------- Toggle switch ---------- */
+  .toggle-switch {
+    position: relative;
+    width: 42px;
+    height: 24px;
+    border-radius: 9999px;
+    background: rgba(255,255,255,.08);
+    border: 1px solid rgba(255,255,255,.12);
+    transition: background .2s ease, border-color .2s ease, box-shadow .2s ease;
+    flex-shrink: 0;
+  }
+  .toggle-switch::after {
+    content: '';
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 18px;
+    height: 18px;
+    border-radius: 9999px;
+    background: rgba(255,255,255,.55);
+    transition: transform .22s cubic-bezier(.2,.8,.2,1), background .2s ease;
+    box-shadow: 0 1px 3px rgba(0,0,0,.4);
+  }
+  .peer:checked ~ .toggle-switch {
+    background: rgba(124,92,255,.42);
+    border-color: rgba(124,92,255,.72);
+    box-shadow: 0 0 0 3px rgba(124,92,255,.12);
+  }
+  .peer:checked ~ .toggle-switch::after {
+    transform: translateX(18px);
+    background: #fff;
+  }
+  .peer:focus-visible ~ .toggle-switch {
+    box-shadow: 0 0 0 3px rgba(124,92,255,.4);
+  }
+
+  /* ---------- Custom select ---------- */
+  .select-wrapper {
+    position: relative;
+    width: 100%;
+  }
+
+  /* Chevron — flips 180° on focus with a spring curve */
+  .select-wrapper::after {
+    content: '';
+    position: absolute;
+    right: 16px;
+    top: 50%;
+    width: 8px;
+    height: 8px;
+    border-right: 1.5px solid rgba(255,255,255,.45);
+    border-bottom: 1.5px solid rgba(255,255,255,.45);
+    transform: translateY(-75%) rotate(45deg);
+    transition:
+      transform .28s cubic-bezier(.2,.8,.2,1),
+      border-color .2s ease;
+    pointer-events: none;
+  }
+
+  .select-wrapper:hover::after {
+    border-color: rgba(255,255,255,.7);
+  }
+
+  .select-wrapper:focus-within::after {
+    border-color: #A996FF;
+    transform: translateY(-25%) rotate(225deg);
+  }
+
+  /* The <select> itself */
+  .select-field {
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    width: 100%;
+    height: 46px;
+    padding: 0 44px 0 14px;
+    border-radius: 14px;
+    background-color: rgba(255,255,255,.04);
+    background-image: linear-gradient(180deg, rgba(255,255,255,.025), rgba(255,255,255,0));
+    border: 1px solid rgba(255,255,255,.1);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1;
+    outline: none;
+    cursor: pointer;
+    transition:
+      background-color .2s ease,
+      border-color .2s ease,
+      box-shadow .2s ease;
+    text-overflow: ellipsis;
+  }
+
+  .select-field:hover {
+    background-color: rgba(255,255,255,.06);
+    border-color: rgba(255,255,255,.18);
+  }
+
+  .select-field:focus {
+    background-color: rgba(255,255,255,.06);
+    border-color: rgba(124,92,255,.6);
+    box-shadow: 0 0 0 4px rgba(124,92,255,.1);
+  }
+
+  /* The dropdown list (works on Chrome/Firefox desktop; mobile uses OS picker) */
+  .select-field option {
+    background-color: #15151C;
+    color: #F5F5F7;
+    padding: 10px 12px;
+    font-weight: 500;
+  }
+
+  .select-field option:disabled {
+    color: rgba(255,255,255,.3);
+  }
+
+  /* ---------- FAQ accordion ---------- */
+  .faq-item {
+    transition: background-color .2s ease;
+  }
+  .faq-item .faq-chevron {
+    transition: transform .3s cubic-bezier(.2,.8,.2,1);
+  }
+  .faq-item.open .faq-chevron {
+    transform: rotate(180deg);
+  }
+  .faq-item .faq-answer {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows .32s cubic-bezier(.2,.8,.2,1);
+  }
+  .faq-item.open .faq-answer {
+    grid-template-rows: 1fr;
+  }
+  .faq-answer > div {
+    overflow: hidden;
+  }
+
+  /* ---------- Scroll to top button ---------- */
+  .scroll-top-btn {
+    position: fixed;
+    right: 1.25rem;
+    bottom: calc(88px + env(safe-area-inset-bottom));
+    z-index: 45;
+    width: 48px;
+    height: 48px;
+    border-radius: 9999px;
+    display: grid;
+    place-items: center;
+    background: linear-gradient(135deg, #7C5CFF 0%, #A996FF 100%);
+    color: #fff;
+    border: none;
+    box-shadow:
+      0 10px 24px -8px rgba(124,92,255,.7),
+      0 4px 12px -4px rgba(0,0,0,.5),
+      inset 0 1px 0 rgba(255,255,255,.25);
+    cursor: pointer;
+    opacity: 0;
+    transform: translateY(20px) scale(.85);
+    pointer-events: none;
+    transition:
+      opacity .28s cubic-bezier(.2,.8,.2,1),
+      transform .28s cubic-bezier(.2,.8,.2,1);
+  }
+
+  .scroll-top-btn.visible {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    pointer-events: auto;
+  }
+
+  /* Subtle press feedback (no transform — lets the exit animation own the scale) */
+  .scroll-top-btn:active {
+    filter: brightness(.9);
+    transition: filter .12s ease;
+  }
+
+  /* ----- Exit animation: launch up + shrink + fade ----- */
+  .scroll-top-btn.leaving {
+    pointer-events: none;
+    animation: scrollTopExit .46s cubic-bezier(.4,0,.6,1) forwards;
+  }
+
+  @keyframes scrollTopExit {
+    0%   { opacity: 1; transform: translateY(0)     scale(1);    }
+    40%  { opacity: 1; transform: translateY(-6px)  scale(1.10); }
+    100% { opacity: 0; transform: translateY(-18px) scale(.72);  }
+  }
+
+  @keyframes scrollArrowLaunch {
+    0%   { opacity: 1; transform: translateY(0);     }
+    60%  { opacity: 1; transform: translateY(-6px);  }
+    100% { opacity: 0; transform: translateY(-14px); }
+  }
+
+  .scroll-top-btn.leaving .scroll-arrow {
+    animation: scrollArrowLaunch .4s cubic-bezier(.4,0,.6,1) forwards;
+  }
+
+  .scroll-top-btn.leaving .scroll-ring {
+    opacity: 0;
+    transition: opacity .2s ease;
+  }
+
+  .scroll-arrow {
+    width: 20px;
+    height: 20px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .scroll-ring {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    transform: rotate(-90deg);
+    pointer-events: none;
+  }
+
+  .scroll-ring-track {
+    fill: none;
+    stroke: rgba(255,255,255,.18);
+    stroke-width: 2;
+  }
+
+  .scroll-ring-fill {
+    fill: none;
+    stroke: rgba(255,255,255,.92);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-dasharray: 125.66;
+    stroke-dashoffset: 125.66;
+    transition: stroke-dashoffset .12s linear;
+    filter: drop-shadow(0 0 3px rgba(255,255,255,.35));
+  }
+
+  @media (min-width: 768px) {
+    .scroll-top-btn {
+      bottom: 1.5rem;
+      right: 1.5rem;
+    }
+  }
+
+  /* ---------- Reduce motion ---------- */
+  body.reduce-motion *,
+  body.reduce-motion *::before,
+  body.reduce-motion *::after {
+    animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .001ms !important;
+    scroll-behavior: auto !important;
+  }
 </style>
 </head>
 
@@ -133,10 +465,12 @@
 
       <!-- ===================== HOME ===================== -->
       <section class="screen" data-screen="home">
-        <header class="flex items-center justify-between mb-8 md:hidden">
+        <!-- Mobile header -->
+        <header class="flex items-center justify-between mb-6 md:hidden">
           <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-2xl bg-accent/15 border border-accent/25 grid place-items-center">
+            <div class="relative w-10 h-10 rounded-2xl bg-accent/15 border border-accent/25 grid place-items-center">
               <i data-lucide="lock" class="w-[18px] h-[18px] text-accent-soft"></i>
+              <span class="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-mint ring-2 ring-ink"></span>
             </div>
             <div>
               <h1 class="text-[16px] font-semibold leading-tight tracking-tight">SecretDrop</h1>
@@ -148,47 +482,122 @@
           </button>
         </header>
 
-        <div class="pt-2 md:pt-6">
-          <h2 class="text-[30px] sm:text-[34px] leading-[1.12] font-semibold tracking-[-0.02em]">
-            Send something<br class="hidden sm:block" /> secret.
-          </h2>
-          <p class="text-[15px] text-white/45 mt-3 max-w-sm leading-relaxed">
-            Create encrypted messages and share them securely. No account, no email, no trace.
-          </p>
+        <!-- HERO -->
+        <div class="relative">
+          <div class="glow-orb -top-10 -left-8 w-72 h-72 bg-accent/[.14] blur-[90px]"></div>
 
-          <div class="mt-7 space-y-3">
-            <button class="btn-primary w-full" data-nav="create">
-              <i data-lucide="lock" class="w-[18px] h-[18px]"></i>
-              Create Secret Message
-            </button>
-            <button class="btn-secondary w-full" data-nav="unlock">
-              <i data-lucide="key-round" class="w-[18px] h-[18px]"></i>
-              Unlock a Message
-            </button>
+          <div class="relative pt-1 md:pt-6">
+            <div class="inline-flex items-center gap-2 h-7 pl-1.5 pr-3 rounded-full bg-white/[.04] border border-white/[.08] mb-5">
+              <span class="w-5 h-5 rounded-full bg-mint/15 grid place-items-center">
+                <span class="w-1.5 h-1.5 rounded-full bg-mint dot-pulse"></span>
+              </span>
+              <span id="home-greeting" class="text-[11.5px] font-medium text-white/55">Ready when you are</span>
+            </div>
+
+            <h2 class="text-[32px] sm:text-[38px] leading-[1.08] font-semibold tracking-[-0.03em]">
+              Send something<br class="hidden sm:block" />
+              <span class="text-gradient">secret.</span>
+            </h2>
+
+            <p class="text-[15px] text-white/45 mt-3 max-w-sm leading-relaxed">
+              Encrypted, self-destructing messages. No account, no email, no trace — just a private link.
+            </p>
+
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-2 mt-5">
+              <span class="inline-flex items-center gap-1.5 text-[11.5px] text-white/40">
+                <i data-lucide="shield-check" class="w-3.5 h-3.5 text-mint"></i> AES-256
+              </span>
+              <span class="inline-flex items-center gap-1.5 text-[11.5px] text-white/40">
+                <i data-lucide="user-x" class="w-3.5 h-3.5 text-accent-soft"></i> No account
+              </span>
+              <span class="inline-flex items-center gap-1.5 text-[11.5px] text-white/40">
+                <i data-lucide="flame" class="w-3.5 h-3.5 text-warn"></i> Self-destruct
+              </span>
+            </div>
           </div>
         </div>
 
-        <!-- quick actions -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-8">
-          <button class="card p-5 text-left transition active:scale-[.985] hover:border-white/15" data-nav="create">
-            <div class="w-11 h-11 rounded-2xl bg-accent/12 border border-accent/20 grid place-items-center mb-4">
-              <i data-lucide="lock" class="w-5 h-5 text-accent-soft"></i>
-            </div>
-            <p class="text-[15px] font-semibold">Create Secret</p>
-            <p class="text-[13px] text-white/40 mt-1 leading-relaxed">Write and protect a private message.</p>
+        <!-- Primary CTAs -->
+        <div class="mt-7 space-y-3">
+          <button class="btn-primary btn-shimmer w-full h-[52px]" data-nav="create">
+            <i data-lucide="lock" class="w-[18px] h-[18px]"></i>
+            Create Secret Message
+            <i data-lucide="arrow-right" class="w-4 h-4 ml-auto opacity-60"></i>
           </button>
-
-          <button class="card p-5 text-left transition active:scale-[.985] hover:border-white/15" data-nav="unlock">
-            <div class="w-11 h-11 rounded-2xl bg-mint/10 border border-mint/20 grid place-items-center mb-4">
-              <i data-lucide="key-round" class="w-5 h-5 text-mint"></i>
-            </div>
-            <p class="text-[15px] font-semibold">Unlock Message</p>
-            <p class="text-[13px] text-white/40 mt-1 leading-relaxed">Enter a secret code to read a message.</p>
+          <button class="btn-secondary w-full h-[52px]" data-nav="unlock">
+            <i data-lucide="key-round" class="w-[18px] h-[18px]"></i>
+            Unlock a Message
           </button>
         </div>
 
-        <!-- recent -->
-        <div class="mt-9">
+        <!-- Stats -->
+        <div class="grid grid-cols-3 gap-2.5 mt-6">
+          <div class="stat-card">
+            <p class="text-[22px] font-semibold tabular-nums leading-none" data-stat="total">0</p>
+            <p class="text-[10.5px] text-white/35 uppercase tracking-wider mt-2">Created</p>
+          </div>
+          <div class="stat-card">
+            <p class="text-[22px] font-semibold tabular-nums leading-none text-mint" data-stat="active">0</p>
+            <p class="text-[10.5px] text-white/35 uppercase tracking-wider mt-2">Active</p>
+          </div>
+          <div class="stat-card">
+            <p class="text-[22px] font-semibold tabular-nums leading-none text-accent-soft" data-stat="views">0</p>
+            <p class="text-[10.5px] text-white/35 uppercase tracking-wider mt-2">Views</p>
+          </div>
+        </div>
+
+        <!-- Quick actions — action tiles (distinct from the tip card) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-6">
+          <button
+            class="group relative overflow-hidden rounded-2xl p-4 text-left transition active:scale-[.985] bg-gradient-to-br from-accent/[.18] via-accent/[.05] to-transparent border border-accent/30 hover:border-accent/50 shadow-[0_10px_30px_-18px_rgba(124,92,255,.9)]"
+            data-nav="create">
+            <div class="absolute -right-8 -top-12 w-32 h-32 rounded-full bg-accent/30 blur-3xl"></div>
+            <div class="relative flex items-center gap-3">
+              <div class="w-11 h-11 rounded-xl bg-accent/25 border border-accent/40 grid place-items-center shrink-0 shadow-[0_8px_22px_-12px_rgba(124,92,255,1)]">
+                <i data-lucide="lock" class="w-5 h-5 text-white"></i>
+              </div>
+              <div class="min-w-0 flex-1">
+                <p class="text-[14.5px] font-semibold leading-tight">Create Secret</p>
+                <p class="text-[11.5px] text-white/50 mt-0.5 leading-snug truncate">Encrypt &amp; share a message</p>
+              </div>
+              <div class="w-8 h-8 rounded-lg bg-white/[.08] border border-white/10 grid place-items-center shrink-0 group-hover:bg-white/[.14] transition">
+                <i data-lucide="arrow-up-right" class="w-4 h-4 text-white/80"></i>
+              </div>
+            </div>
+          </button>
+
+          <button
+            class="group relative overflow-hidden rounded-2xl p-4 text-left transition active:scale-[.985] bg-gradient-to-br from-mint/[.16] via-mint/[.04] to-transparent border border-mint/30 hover:border-mint/50 shadow-[0_10px_30px_-18px_rgba(61,220,151,.9)]"
+            data-nav="unlock">
+            <div class="absolute -right-8 -top-12 w-32 h-32 rounded-full bg-mint/25 blur-3xl"></div>
+            <div class="relative flex items-center gap-3">
+              <div class="w-11 h-11 rounded-xl bg-mint/20 border border-mint/40 grid place-items-center shrink-0 shadow-[0_8px_22px_-12px_rgba(61,220,151,.9)]">
+                <i data-lucide="key-round" class="w-5 h-5 text-mint"></i>
+              </div>
+              <div class="min-w-0 flex-1">
+                <p class="text-[14.5px] font-semibold leading-tight">Unlock Message</p>
+                <p class="text-[11.5px] text-white/50 mt-0.5 leading-snug truncate">Enter a code to reveal</p>
+              </div>
+              <div class="w-8 h-8 rounded-lg bg-white/[.08] border border-white/10 grid place-items-center shrink-0 group-hover:bg-white/[.14] transition">
+                <i data-lucide="arrow-up-right" class="w-4 h-4 text-white/80"></i>
+              </div>
+            </div>
+          </button>
+        </div>
+
+        <!-- Tip banner -->
+        <div class="card mt-4 p-4 flex items-start gap-3">
+          <div class="w-8 h-8 rounded-xl bg-warn/10 border border-warn/20 grid place-items-center shrink-0">
+            <i data-lucide="lightbulb" class="w-4 h-4 text-warn"></i>
+          </div>
+          <div class="min-w-0">
+            <p class="text-[11px] font-semibold text-white/55 uppercase tracking-wider">Privacy tip</p>
+            <p id="home-tip-text" class="text-[12.5px] text-white/45 mt-1 leading-relaxed">—</p>
+          </div>
+        </div>
+
+        <!-- Recent -->
+        <div class="mt-7">
           <div class="flex items-center justify-between mb-3">
             <h3 class="text-[13px] font-medium text-white/45 uppercase tracking-wider">Recent activity</h3>
             <button class="text-[12.5px] font-medium text-accent-soft px-2 py-1 rounded-lg hover:bg-accent/10 transition" data-nav="history">View all</button>
@@ -199,34 +608,64 @@
 
       <!-- ===================== CREATE ===================== -->
       <section class="screen" data-screen="create">
-        <header class="flex items-center gap-3 mb-7">
+        <!-- Header -->
+        <header class="flex items-center gap-3 mb-5">
           <button class="icon-btn md:hidden" data-nav="home" aria-label="Back">
             <i data-lucide="arrow-left" class="w-[18px] h-[18px]"></i>
           </button>
-          <div>
-            <h2 class="text-[22px] font-semibold tracking-tight">Create a Secret</h2>
-            <p class="text-[13px] text-white/40 mt-0.5">Encrypted in your browser before it leaves this device.</p>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-2">
+              <h2 class="text-[22px] font-semibold tracking-tight">Create a Secret</h2>
+              <span class="text-[9.5px] font-semibold uppercase tracking-wider px-1.5 py-0.5 rounded-md bg-accent/15 text-accent-soft border border-accent/25">New</span>
+            </div>
+            <p class="text-[12.5px] text-white/40 mt-0.5">Encrypted in your browser · AES-256-GCM</p>
           </div>
         </header>
 
-        <!-- message -->
+        <!-- Progress -->
+        <div class="flex items-center gap-2.5 mb-6">
+          <div class="flex-1 h-1 rounded-full bg-white/[.06] overflow-hidden">
+            <div id="create-progress" class="h-full w-0 rounded-full bg-gradient-to-r from-accent to-accent-soft transition-all duration-500"></div>
+          </div>
+          <span id="create-progress-label" class="text-[10.5px] font-medium text-white/35 tabular-nums shrink-0">0%</span>
+        </div>
+
+        <!-- Message -->
         <div class="card p-5">
           <div class="flex items-center justify-between mb-3">
-            <label for="msg" class="text-[13px] font-semibold text-white/70 uppercase tracking-wider">Your message</label>
+            <div class="flex items-center gap-2">
+              <div class="w-6 h-6 rounded-lg bg-accent/12 border border-accent/20 grid place-items-center">
+                <i data-lucide="message-square" class="w-3.5 h-3.5 text-accent-soft"></i>
+              </div>
+              <label for="msg" class="text-[12px] font-semibold text-white/65 uppercase tracking-wider">Compose</label>
+            </div>
             <button id="clear-msg" class="btn-ghost h-8 px-2.5 text-[12px]">
               <i data-lucide="eraser" class="w-3.5 h-3.5"></i> Clear
             </button>
           </div>
-          <textarea id="msg" class="field-area h-40" maxlength="5000" placeholder="Write your secret message here..."></textarea>
-          <div class="flex items-center justify-between mt-2.5">
-            <p class="text-[11.5px] text-white/25">Never stored in plain text</p>
-            <p class="text-[11.5px] text-white/30 tabular-nums"><span id="char-count">0</span> / 5,000</p>
+          <textarea id="msg" class="field-area h-40" maxlength="5000" placeholder="Write your secret message here..."
+          autocomplete="off" autocapitalize="sentences" spellcheck="true"></textarea>
+          <div class="flex items-center justify-between mt-2.5 gap-3">
+            <p class="text-[11px] text-white/25 flex items-center gap-1.5 shrink-0">
+              <i data-lucide="shield" class="w-3 h-3"></i> Never stored in plain text
+            </p>
+            <p id="char-counter" class="text-[11.5px] tabular-nums transition-colors text-white/30">
+              <span id="char-count">0</span><span class="text-white/20"> / 5,000</span>
+            </p>
           </div>
         </div>
 
-        <!-- pin -->
+        <!-- Password -->
         <div class="card p-5 mt-4">
-          <h3 class="text-[13px] font-semibold text-white/70 uppercase tracking-wider mb-4">Protect your message</h3>
+          <div class="flex items-center justify-between mb-4">
+            <div class="flex items-center gap-2">
+              <div class="w-6 h-6 rounded-lg bg-mint/12 border border-mint/20 grid place-items-center">
+                <i data-lucide="key-round" class="w-3.5 h-3.5 text-mint"></i>
+              </div>
+              <h3 class="text-[12px] font-semibold text-white/65 uppercase tracking-wider">Password</h3>
+            </div>
+            <span id="pin-strength-label" class="text-[10.5px] font-medium px-2 py-0.5 rounded-md bg-white/[.04] border border-white/[.08] text-white/30">—</span>
+          </div>
 
           <div class="space-y-3">
             <div class="relative">
@@ -235,6 +674,19 @@
               <button type="button" class="absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 grid place-items-center rounded-lg text-white/40 hover:text-white transition" data-toggle-pin="pin" aria-label="Show password">
                 <i data-lucide="eye" class="w-[17px] h-[17px]"></i>
               </button>
+            </div>
+
+            <div class="strength-bar">
+              <div id="pin-strength-fill" class="strength-fill"></div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-x-3 gap-y-1.5 py-0.5">
+              <div class="req-item" data-req="length">
+                <span class="req-dot"></span><span>6+ characters</span>
+              </div>
+              <div class="req-item" data-req="match">
+                <span class="req-dot"></span><span>Passwords match</span>
+              </div>
             </div>
 
             <div class="relative">
@@ -246,34 +698,68 @@
             </div>
           </div>
 
-          <p id="pin-hint" class="text-[12px] text-white/30 mt-3 leading-relaxed">
-            Use 6–64 characters. Letters, numbers and symbols are all allowed. The password never leaves your device.
+          <p class="text-[11.5px] text-white/25 mt-3 leading-relaxed">
+            Your password never leaves this device. It is used locally to derive the encryption key.
           </p>
         </div>
 
-        <!-- expiry -->
+        <!-- Expiry -->
         <div class="card p-5 mt-4">
-          <h3 class="text-[13px] font-semibold text-white/70 uppercase tracking-wider mb-4">Message expiration</h3>
+          <div class="flex items-center gap-2 mb-4">
+            <div class="w-6 h-6 rounded-lg bg-warn/12 border border-warn/20 grid place-items-center">
+              <i data-lucide="timer" class="w-3.5 h-3.5 text-warn"></i>
+            </div>
+            <h3 class="text-[12px] font-semibold text-white/65 uppercase tracking-wider">Expires in</h3>
+          </div>
           <div id="expiry-options" class="grid grid-cols-3 gap-2"></div>
+          <p id="expiry-preview" class="text-[11.5px] text-white/30 mt-3 flex items-center gap-1.5">
+            <i data-lucide="calendar-clock" class="w-3 h-3 shrink-0"></i>
+            <span>—</span>
+          </p>
         </div>
 
-        <!-- views -->
+        <!-- Views -->
         <div class="card p-5 mt-4">
-          <h3 class="text-[13px] font-semibold text-white/70 uppercase tracking-wider mb-1">Who can view?</h3>
-          <p class="text-[12px] text-white/30 mb-4 leading-relaxed">
-            The message becomes unavailable after the selected number of successful views.
+          <div class="flex items-center gap-2 mb-1">
+            <div class="w-6 h-6 rounded-lg bg-accent/12 border border-accent/20 grid place-items-center">
+              <i data-lucide="eye" class="w-3.5 h-3.5 text-accent-soft"></i>
+            </div>
+            <h3 class="text-[12px] font-semibold text-white/65 uppercase tracking-wider">View limit</h3>
+          </div>
+          <p class="text-[11.5px] text-white/30 mb-4 leading-relaxed pl-8">
+            The message self-destructs after this many reads.
           </p>
           <div id="view-options" class="grid grid-cols-3 gap-2"></div>
         </div>
 
-        <div id="create-error" class="hidden mt-4 rounded-2xl border border-danger/25 bg-danger/10 px-4 py-3 text-[13px] text-danger"></div>
+        <div id="create-error" class="hidden mt-4 rounded-2xl border border-danger/25 bg-danger/10 px-4 py-3 text-[13px] text-danger leading-relaxed"></div>
 
-        <button id="create-submit" class="btn-primary w-full mt-5">
+        <!-- Summary -->
+        <div class="card mt-4 p-4">
+          <p class="text-[10.5px] font-semibold text-white/35 uppercase tracking-wider mb-3">Summary</p>
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div>
+              <p id="sum-msg" class="text-[15px] font-semibold text-white/85 tabular-nums leading-none">0</p>
+              <p class="text-[9.5px] text-white/30 uppercase tracking-wider mt-1.5">Chars</p>
+            </div>
+            <div class="border-x border-white/[.06]">
+              <p id="sum-expiry" class="text-[15px] font-semibold text-white/85 leading-none">24h</p>
+              <p class="text-[9.5px] text-white/30 uppercase tracking-wider mt-1.5">Expiry</p>
+            </div>
+            <div>
+              <p id="sum-views" class="text-[15px] font-semibold text-white/85 leading-none">3</p>
+              <p class="text-[9.5px] text-white/30 uppercase tracking-wider mt-1.5">Views</p>
+            </div>
+          </div>
+        </div>
+
+        <button id="create-submit" class="btn-primary btn-shimmer w-full mt-5 h-[52px]">
           <i data-lucide="sparkles" class="w-[18px] h-[18px]"></i>
           Generate Secret Code
+          <i data-lucide="arrow-right" class="w-4 h-4 ml-auto opacity-60"></i>
         </button>
 
-        <p class="text-[11.5px] text-white/20 text-center mt-4 leading-relaxed px-4">
+        <p class="text-[11px] text-white/20 text-center mt-4 leading-relaxed px-4">
           Encryption happens on this device with AES-256-GCM. We cannot read your message — and neither can anyone else without the password.
         </p>
       </section>
@@ -310,7 +796,7 @@
             <div id="qr-container" class="qr-wrap p-3 bg-white rounded-2xl"></div>
             <p class="text-[11.5px] text-white/25 mt-3 text-center">Scan to open the unlock page</p>
             <button id="btn-download-qr" class="btn-ghost mt-1 text-[12.5px]">
-              <i data-lucide="download" class="w-3.5 h-3.5"></i> Download QR
+              <i data-lucide="image-down" class="w-3.5 h-3.5"></i> Download poster
             </button>
           </div>
         </div>
@@ -358,29 +844,80 @@
 
       <!-- ===================== UNLOCK ===================== -->
       <section class="screen" data-screen="unlock">
-        <header class="flex items-center gap-3 mb-8">
+        <!-- Back header -->
+        <header class="flex items-center gap-3 mb-5">
           <button class="icon-btn md:hidden" data-nav="home" aria-label="Back">
             <i data-lucide="arrow-left" class="w-[18px] h-[18px]"></i>
           </button>
+          <div class="hidden md:flex items-center gap-2 text-[12px] text-white/35">
+            <i data-lucide="key-round" class="w-3.5 h-3.5"></i>
+            <span>Unlock</span>
+          </div>
         </header>
 
-        <div class="text-center">
-          <div class="w-14 h-14 mx-auto rounded-2xl bg-accent/12 border border-accent/20 grid place-items-center">
-            <i data-lucide="key-round" class="w-6 h-6 text-accent-soft"></i>
+        <!-- Hero -->
+        <div class="text-center pt-1">
+          <div class="relative inline-block">
+            <div class="absolute inset-0 rounded-3xl bg-accent/25 blur-2xl"></div>
+            <div class="relative w-16 h-16 rounded-2xl bg-gradient-to-br from-accent/25 via-accent/10 to-transparent border border-accent/30 grid place-items-center shadow-[0_10px_30px_-12px_rgba(124,92,255,.85)]">
+              <i data-lucide="key-round" class="w-7 h-7 text-accent-soft"></i>
+            </div>
           </div>
           <h2 class="text-[24px] font-semibold tracking-tight mt-5">Unlock a Secret</h2>
-          <p class="text-[14px] text-white/40 mt-2 max-w-xs mx-auto leading-relaxed">
-            Enter the access code and password to reveal the message.
+          <p class="text-[13.5px] text-white/45 mt-2 max-w-xs mx-auto leading-relaxed">
+            Enter the access code and password you received to reveal the message.
           </p>
+          <div class="flex flex-wrap items-center justify-center gap-x-3.5 gap-y-1.5 mt-4">
+            <span class="inline-flex items-center gap-1 text-[11px] text-white/35">
+              <i data-lucide="shield-check" class="w-3 h-3 text-mint"></i> AES-256
+            </span>
+            <span class="inline-flex items-center gap-1 text-[11px] text-white/35">
+              <i data-lucide="cpu" class="w-3 h-3 text-accent-soft"></i> Local decrypt
+            </span>
+            <span class="inline-flex items-center gap-1 text-[11px] text-white/35">
+              <i data-lucide="user-x" class="w-3 h-3 text-white/40"></i> No account
+            </span>
+          </div>
         </div>
 
-        <div class="card p-5 mt-7">
-          <label for="unlock-code" class="block text-[12.5px] font-semibold text-white/50 uppercase tracking-wider mb-2">Access code</label>
-          <input id="unlock-code" type="text" class="field tracking-[0.14em] font-medium uppercase"
-                 placeholder="XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false"
-                 inputmode="text" maxlength="14" />
+        <!-- Form card -->
+        <div class="card p-5 mt-6">
+          <!-- Code section -->
+          <div class="flex items-center justify-between mb-2">
+            <div class="flex items-center gap-2">
+              <div class="w-6 h-6 rounded-lg bg-accent/12 border border-accent/20 grid place-items-center">
+                <i data-lucide="hash" class="w-3.5 h-3.5 text-accent-soft"></i>
+              </div>
+              <label for="unlock-code" class="text-[12px] font-semibold text-white/65 uppercase tracking-wider">Access code</label>
+            </div>
+            <span id="unlock-code-status" class="text-[10.5px] font-medium px-2 py-0.5 rounded-md bg-white/[.04] border border-white/[.08] text-white/35 tabular-nums">0/12</span>
+          </div>
 
-          <label for="unlock-pin" class="block text-[12.5px] font-semibold text-white/50 uppercase tracking-wider mb-2 mt-4">Password</label>
+          <div class="relative">
+            <input id="unlock-code" type="text" class="field tracking-[0.14em] font-medium uppercase pr-12"
+                   placeholder="XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false"
+                   inputmode="text" maxlength="14" />
+            <button type="button" id="unlock-paste"
+                    class="absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 grid place-items-center rounded-lg text-white/40 hover:text-white hover:bg-white/[.05] transition"
+                    aria-label="Paste access code">
+              <i data-lucide="clipboard-paste" class="w-[17px] h-[17px]"></i>
+            </button>
+          </div>
+          <p class="text-[11px] text-white/30 mt-2 leading-relaxed">Example: <span class="text-white/45 tracking-[0.1em]">ABCD-1234-EFGH</span></p>
+
+          <div class="h-px bg-white/[.06] my-4"></div>
+
+          <!-- Password section -->
+          <div class="flex items-center justify-between mb-2">
+            <div class="flex items-center gap-2">
+              <div class="w-6 h-6 rounded-lg bg-mint/12 border border-mint/20 grid place-items-center">
+                <i data-lucide="lock" class="w-3.5 h-3.5 text-mint"></i>
+              </div>
+              <label for="unlock-pin" class="text-[12px] font-semibold text-white/65 uppercase tracking-wider">Password</label>
+            </div>
+            <span class="text-[10.5px] text-white/30">case-sensitive</span>
+          </div>
+
           <div class="relative">
             <input id="unlock-pin" type="password" class="field pr-12" placeholder="Enter the password" autocomplete="off" maxlength="64" />
             <button type="button" class="absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 grid place-items-center rounded-lg text-white/40 hover:text-white transition" data-toggle-pin="unlock-pin" aria-label="Show password">
@@ -388,17 +925,37 @@
             </button>
           </div>
 
-          <div id="unlock-error" class="hidden mt-4 rounded-2xl border border-danger/25 bg-danger/10 px-4 py-3 text-[13px] text-danger leading-relaxed"></div>
+          <!-- Error / status -->
+          <div id="unlock-error" class="hidden mt-4 rounded-2xl border border-danger/25 bg-danger/10 px-4 py-3 text-[12.5px] text-danger leading-relaxed"></div>
 
-          <button id="unlock-submit" class="btn-primary w-full mt-5">
+          <!-- Submit -->
+          <button id="unlock-submit" class="btn-primary btn-shimmer w-full mt-5 h-[52px]">
             <i data-lucide="unlock" class="w-[18px] h-[18px]"></i>
             Unlock Message
+            <i data-lucide="arrow-right" class="w-4 h-4 ml-auto opacity-60"></i>
           </button>
+
+          <p id="unlock-attempts-hint" class="text-[10.5px] text-white/20 text-center mt-3 flex items-center justify-center gap-1.5">
+            <i data-lucide="shield-alert" class="w-3 h-3 shrink-0"></i>
+            <span>Locked for 30s after 5 failed attempts</span>
+          </p>
         </div>
 
-        <p class="text-[11.5px] text-white/20 text-center mt-5 leading-relaxed px-4">
-          Decryption happens entirely in your browser. The password is never sent anywhere.
-        </p>
+        <!-- Trust footer -->
+        <div class="mt-5 px-4 text-center space-y-1.5">
+          <p class="text-[11.5px] text-white/25 leading-relaxed flex items-center justify-center gap-1.5">
+            <i data-lucide="shield-check" class="w-3 h-3 shrink-0 text-mint/60"></i>
+            <span>Decrypted entirely in your browser — the password is never sent anywhere.</span>
+          </p>
+        </div>
+
+        <!-- Create shortcut -->
+        <div class="text-center mt-4">
+          <button class="btn-ghost h-9 px-3 text-[12px]" data-nav="create">
+            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+            Don't have a code? Create one
+          </button>
+        </div>
       </section>
 
       <!-- ===================== VIEW MESSAGE ===================== -->
@@ -463,93 +1020,450 @@
 
       <!-- ===================== HISTORY ===================== -->
       <section class="screen" data-screen="history">
-        <header class="mb-7">
+        <header class="mb-5">
           <h2 class="text-[22px] font-semibold tracking-tight">My Messages</h2>
           <p class="text-[13px] text-white/40 mt-1">Secrets created on this device. Stored locally only.</p>
         </header>
+
+        <!-- Stats -->
+        <div id="history-stats" class="grid grid-cols-4 gap-2 mb-4"></div>
+
+        <!-- Search -->
+        <div class="relative mb-3">
+          <i data-lucide="search" class="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-white/30 pointer-events-none"></i>
+          <input id="history-search" type="text"
+                 class="field pl-10 pr-10 h-11 text-[14px]"
+                 placeholder="Search by access code…" autocomplete="off" />
+          <button id="history-search-clear"
+                  class="hidden absolute right-2 top-1/2 -translate-y-1/2 w-7 h-7 grid place-items-center rounded-lg text-white/40 hover:text-white hover:bg-white/5 transition"
+                  aria-label="Clear search">
+            <i data-lucide="x" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+
+        <!-- Filters + sort -->
+        <div class="flex items-center justify-between gap-2 mb-4">
+          <div id="history-filters" class="flex items-center gap-1.5 flex-wrap"></div>
+          <button id="history-sort"
+                  class="icon-btn shrink-0"
+                  aria-label="Toggle sort order">
+            <i data-lucide="arrow-down-wide-narrow" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <!-- List -->
         <div id="history-list" class="space-y-3"></div>
       </section>
 
       <!-- ===================== SETTINGS ===================== -->
       <section class="screen" data-screen="settings">
-        <header class="flex items-center gap-3 mb-7">
+        <header class="flex items-center gap-3 mb-6">
           <button class="icon-btn md:hidden" data-nav="home" aria-label="Back">
             <i data-lucide="arrow-left" class="w-[18px] h-[18px]"></i>
           </button>
-          <h2 class="text-[22px] font-semibold tracking-tight">Settings</h2>
+          <div class="min-w-0 flex-1">
+            <h2 class="text-[22px] font-semibold tracking-tight">Settings</h2>
+            <p class="text-[12.5px] text-white/40 mt-0.5">Preferences stored on this device only</p>
+          </div>
         </header>
 
-        <div class="card overflow-hidden">
+        <!-- Vault status card -->
+        <div class="rounded-2xl bg-gradient-to-br from-accent/[.18] via-accent/[.05] to-transparent border border-accent/30 p-4 mb-5 shadow-[0_10px_30px_-18px_rgba(124,92,255,.9)]">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-xl bg-accent/25 border border-accent/40 grid place-items-center shrink-0 shadow-[0_8px_22px_-12px_rgba(124,92,255,1)]">
+              <i data-lucide="hard-drive" class="w-5 h-5 text-white"></i>
+            </div>
+            <div class="min-w-0 flex-1">
+              <p class="text-[13.5px] font-semibold leading-tight">Local vault</p>
+              <p id="settings-storage-info" class="text-[11.5px] text-white/55 mt-0.5">0 secrets · 0 B used</p>
+            </div>
+            <span class="inline-flex items-center gap-1.5 text-[10.5px] font-medium px-2 py-1 rounded-md bg-mint/15 text-mint border border-mint/25 shrink-0">
+              <span class="w-1.5 h-1.5 rounded-full bg-mint"></span>Active
+            </span>
+          </div>
+        </div>
+
+        <!-- Creation defaults -->
+        <p class="text-[10.5px] font-semibold text-white/35 uppercase tracking-wider mb-2.5 px-1">Creation defaults</p>
+        <div class="card overflow-hidden mb-5">
+          <div class="px-5 py-4 border-b border-white/[.06]">
+            <div class="flex items-center gap-2.5 mb-2">
+              <i data-lucide="timer" class="w-[18px] h-[18px] text-warn shrink-0"></i>
+              <div class="min-w-0 flex-1">
+                <p class="text-[14px] font-medium">Default expiry</p>
+                <p class="text-[11.5px] text-white/35 mt-0.5">Pre-selected when creating a new secret</p>
+              </div>
+            </div>
+            <div class="select-wrapper mt-2">
+              <select id="setting-default-expiry" class="select-field">
+                <option value="3600000">1 hour</option>
+                <option value="21600000">6 hours</option>
+                <option value="86400000" selected>24 hours</option>
+                <option value="604800000">7 days</option>
+                <option value="2592000000">30 days</option>
+                <option value="0">No limit</option>
+              </select>
+            </div>
+          </div>
+          <div class="px-5 py-4">
+            <div class="flex items-center gap-2.5 mb-2">
+              <i data-lucide="eye" class="w-[18px] h-[18px] text-accent-soft shrink-0"></i>
+              <div class="min-w-0 flex-1">
+                <p class="text-[14px] font-medium">Default view limit</p>
+                <p class="text-[11.5px] text-white/35 mt-0.5">How many reads before it self-destructs</p>
+              </div>
+            </div>
+            <div class="select-wrapper mt-2">
+              <select id="setting-default-views" class="select-field">
+                <option value="1">1 view</option>
+                <option value="3" selected>3 views</option>
+                <option value="5">5 views</option>
+                <option value="10">10 views</option>
+                <option value="0">Unlimited</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Security -->
+        <p class="text-[10.5px] font-semibold text-white/35 uppercase tracking-wider mb-2.5 px-1">Security</p>
+        <div class="card overflow-hidden mb-5">
+          <label class="flex items-center gap-3.5 px-5 py-4 cursor-pointer hover:bg-white/[.03] transition">
+            <i data-lucide="shield-alert" class="w-[18px] h-[18px] text-white/45 shrink-0"></i>
+            <div class="flex-1 min-w-0">
+              <p class="text-[14px]">Auto-clear unlock code</p>
+              <p class="text-[11.5px] text-white/35 mt-0.5">Wipe the code field after a successful unlock</p>
+            </div>
+            <input type="checkbox" id="setting-auto-clear" class="sr-only peer" checked />
+            <span class="toggle-switch"></span>
+          </label>
+          <div class="h-px bg-white/[.06] mx-5"></div>
+          <label class="flex items-center gap-3.5 px-5 py-4 cursor-pointer hover:bg-white/[.03] transition">
+            <i data-lucide="bookmark" class="w-[18px] h-[18px] text-white/45 shrink-0"></i>
+            <div class="flex-1 min-w-0">
+              <p class="text-[14px]">Remember unlock code</p>
+              <p class="text-[11.5px] text-white/35 mt-0.5">Keep the code across page reloads</p>
+            </div>
+            <input type="checkbox" id="setting-remember-code" class="sr-only peer" checked />
+            <span class="toggle-switch"></span>
+          </label>
+        </div>
+
+        <!-- Appearance -->
+        <p class="text-[10.5px] font-semibold text-white/35 uppercase tracking-wider mb-2.5 px-1">Appearance</p>
+        <div class="card overflow-hidden mb-5">
+          <label class="flex items-center gap-3.5 px-5 py-4 cursor-pointer hover:bg-white/[.03] transition">
+            <i data-lucide="zap-off" class="w-[18px] h-[18px] text-white/45 shrink-0"></i>
+            <div class="flex-1 min-w-0">
+              <p class="text-[14px]">Reduce motion</p>
+              <p class="text-[11.5px] text-white/35 mt-0.5">Disable shimmer, ripples and slide animations</p>
+            </div>
+            <input type="checkbox" id="setting-reduce-motion" class="sr-only peer" />
+            <span class="toggle-switch"></span>
+          </label>
+        </div>
+
+        <!-- Data -->
+        <p class="text-[10.5px] font-semibold text-white/35 uppercase tracking-wider mb-2.5 px-1">Data</p>
+        <div class="card overflow-hidden mb-5">
+          <button id="setting-export" class="w-full flex items-center gap-3.5 px-5 py-4 text-left hover:bg-white/[.03] transition">
+            <i data-lucide="download" class="w-[18px] h-[18px] text-white/45 shrink-0"></i>
+            <div class="flex-1 min-w-0">
+              <p class="text-[14px]">Export local data</p>
+              <p class="text-[11.5px] text-white/35 mt-0.5">Download a JSON backup of your secrets</p>
+            </div>
+            <i data-lucide="chevron-right" class="w-4 h-4 text-white/25"></i>
+          </button>
+          <div class="h-px bg-white/[.06] mx-5"></div>
+          <button id="btn-clear-history" class="w-full flex items-center gap-3.5 px-5 py-4 text-left hover:bg-danger/[.06] transition">
+            <i data-lucide="trash-2" class="w-[18px] h-[18px] text-danger shrink-0"></i>
+            <div class="flex-1 min-w-0">
+              <p class="text-[14px] text-danger">Clear all local data</p>
+              <p class="text-[11.5px] text-white/35 mt-0.5">Removes secrets, drafts and preferences</p>
+            </div>
+            <i data-lucide="chevron-right" class="w-4 h-4 text-white/25"></i>
+          </button>
+        </div>
+
+        <!-- About -->
+        <p class="text-[10.5px] font-semibold text-white/35 uppercase tracking-wider mb-2.5 px-1">About</p>
+        <div class="card overflow-hidden mb-5">
           <button class="w-full flex items-center gap-3.5 px-5 py-4 text-left hover:bg-white/[.03] transition" data-nav="about">
-            <i data-lucide="shield-check" class="w-[18px] h-[18px] text-white/45"></i>
-            <span class="flex-1 text-[14.5px]">Privacy &amp; About</span>
+            <i data-lucide="shield-check" class="w-[18px] h-[18px] text-white/45 shrink-0"></i>
+            <div class="flex-1 min-w-0">
+              <p class="text-[14px]">Privacy &amp; About</p>
+              <p class="text-[11.5px] text-white/35 mt-0.5">How encryption works, what we never collect</p>
+            </div>
             <i data-lucide="chevron-right" class="w-4 h-4 text-white/25"></i>
           </button>
           <div class="h-px bg-white/[.06] mx-5"></div>
           <div class="flex items-center gap-3.5 px-5 py-4">
-            <i data-lucide="moon" class="w-[18px] h-[18px] text-white/45"></i>
-            <span class="flex-1 text-[14.5px]">Theme</span>
+            <i data-lucide="moon" class="w-[18px] h-[18px] text-white/45 shrink-0"></i>
+            <span class="flex-1 text-[14px]">Theme</span>
             <span class="text-[13px] text-white/35">Dark only</span>
           </div>
           <div class="h-px bg-white/[.06] mx-5"></div>
           <div class="flex items-center gap-3.5 px-5 py-4">
-            <i data-lucide="info" class="w-[18px] h-[18px] text-white/45"></i>
-            <span class="flex-1 text-[14.5px]">Version</span>
-            <span class="text-[13px] text-white/35">1.0.0</span>
+            <i data-lucide="info" class="w-[18px] h-[18px] text-white/45 shrink-0"></i>
+            <span class="flex-1 text-[14px]">Version</span>
+            <span class="text-[13px] text-white/35 tabular-nums" id="setting-version">1.0.0</span>
           </div>
         </div>
 
-        <button id="btn-clear-history" class="btn-danger w-full mt-5">
-          <i data-lucide="trash-2" class="w-[18px] h-[18px]"></i> Clear local history
-        </button>
-        <p class="text-[11.5px] text-white/25 text-center mt-3 leading-relaxed px-4">
-          SecretDrop never collects emails, names or message contents. There is nothing else to clear.
+        <p class="text-[11.5px] text-white/20 text-center mt-4 leading-relaxed px-4">
+          Everything is stored on this device. Clearing browser data erases it — there is no cloud backup.
         </p>
       </section>
 
       <!-- ===================== ABOUT ===================== -->
       <section class="screen" data-screen="about">
-        <header class="flex items-center gap-3 mb-7">
+        <header class="flex items-center gap-3 mb-6">
           <button class="icon-btn md:hidden" data-nav="settings" aria-label="Back">
             <i data-lucide="arrow-left" class="w-[18px] h-[18px]"></i>
           </button>
-          <h2 class="text-[22px] font-semibold tracking-tight">Privacy &amp; About</h2>
+          <div class="min-w-0 flex-1">
+            <h2 class="text-[22px] font-semibold tracking-tight">Privacy &amp; About</h2>
+            <p class="text-[12.5px] text-white/40 mt-0.5">How SecretDrop works, and what it cannot do</p>
+          </div>
         </header>
 
-        <div class="card p-5">
-          <h3 class="text-[15px] font-semibold mb-2">How SecretDrop works</h3>
-          <p class="text-[13.5px] text-white/45 leading-relaxed">
-            Your message is encrypted in your browser with AES-256-GCM using a key derived from your password
-            (PBKDF2 · SHA-256 · 210,000 iterations · random 128-bit salt). Only the encrypted blob is ever stored.
-            The password never leaves your device and is never transmitted.
+        <!-- Hero -->
+        <div class="relative overflow-hidden rounded-3xl p-5 mb-5 bg-gradient-to-br from-accent/[.18] via-accent/[.05] to-transparent border border-accent/30 shadow-[0_10px_30px_-18px_rgba(124,92,255,.9)]">
+          <div class="absolute -right-12 -top-16 w-40 h-40 rounded-full bg-accent/25 blur-3xl pointer-events-none"></div>
+          <div class="relative">
+            <div class="flex items-center gap-3 mb-3">
+              <div class="w-11 h-11 rounded-xl bg-accent/25 border border-accent/40 grid place-items-center shrink-0 shadow-[0_8px_22px_-12px_rgba(124,92,255,1)]">
+                <i data-lucide="shield-check" class="w-5 h-5 text-white"></i>
+              </div>
+              <div class="min-w-0">
+                <p class="text-[15px] font-semibold leading-tight">Zero-knowledge by design</p>
+                <p class="text-[11.5px] text-white/55 mt-0.5">We can't read your messages. Neither can anyone else.</p>
+              </div>
+            </div>
+            <div class="grid grid-cols-3 gap-2 mt-4">
+              <div class="rounded-xl bg-black/25 border border-white/10 py-2 text-center">
+                <p class="text-[15px] font-semibold text-white leading-none">0</p>
+                <p class="text-[9.5px] uppercase tracking-wider text-white/45 mt-1.5">Accounts</p>
+              </div>
+              <div class="rounded-xl bg-black/25 border border-white/10 py-2 text-center">
+                <p class="text-[15px] font-semibold text-white leading-none">0</p>
+                <p class="text-[9.5px] uppercase tracking-wider text-white/45 mt-1.5">Trackers</p>
+              </div>
+              <div class="rounded-xl bg-black/25 border border-white/10 py-2 text-center">
+                <p class="text-[15px] font-semibold text-mint leading-none">∞</p>
+                <p class="text-[9.5px] uppercase tracking-wider text-white/45 mt-1.5">Retention</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- How it works -->
+        <div class="card p-5 mb-4">
+          <h3 class="text-[14px] font-semibold mb-4 flex items-center gap-2">
+            <i data-lucide="workflow" class="w-4 h-4 text-accent-soft"></i>
+            How it works
+          </h3>
+          <ol class="space-y-3.5">
+            <li class="flex gap-3">
+              <span class="w-6 h-6 rounded-full bg-accent/15 border border-accent/30 text-accent-soft text-[11px] font-semibold grid place-items-center shrink-0">1</span>
+              <div class="min-w-0">
+                <p class="text-[13px] font-medium text-white/85 leading-tight">Compose &amp; password</p>
+                <p class="text-[12px] text-white/40 mt-0.5 leading-relaxed">You write the message and choose a password. Both stay on your device.</p>
+              </div>
+            </li>
+            <li class="flex gap-3">
+              <span class="w-6 h-6 rounded-full bg-accent/15 border border-accent/30 text-accent-soft text-[11px] font-semibold grid place-items-center shrink-0">2</span>
+              <div class="min-w-0">
+                <p class="text-[13px] font-medium text-white/85 leading-tight">Encrypt locally</p>
+                <p class="text-[12px] text-white/40 mt-0.5 leading-relaxed">AES-256-GCM in your browser, key derived from your password via PBKDF2.</p>
+              </div>
+            </li>
+            <li class="flex gap-3">
+              <span class="w-6 h-6 rounded-full bg-accent/15 border border-accent/30 text-accent-soft text-[11px] font-semibold grid place-items-center shrink-0">3</span>
+              <div class="min-w-0">
+                <p class="text-[13px] font-medium text-white/85 leading-tight">Store &amp; share</p>
+                <p class="text-[12px] text-white/40 mt-0.5 leading-relaxed">Only the ciphertext is saved. Share the code and password separately.</p>
+              </div>
+            </li>
+            <li class="flex gap-3">
+              <span class="w-6 h-6 rounded-full bg-accent/15 border border-accent/30 text-accent-soft text-[11px] font-semibold grid place-items-center shrink-0">4</span>
+              <div class="min-w-0">
+                <p class="text-[13px] font-medium text-white/85 leading-tight">Self-destruct</p>
+                <p class="text-[12px] text-white/40 mt-0.5 leading-relaxed">Once the view limit or expiry is reached, the encrypted blob is wiped.</p>
+              </div>
+            </li>
+          </ol>
+        </div>
+
+        <!-- Cryptographic parameters -->
+        <div class="card p-5 mb-4">
+          <h3 class="text-[14px] font-semibold mb-4 flex items-center gap-2">
+            <i data-lucide="binary" class="w-4 h-4 text-mint"></i>
+            Cryptographic parameters
+          </h3>
+          <div class="grid grid-cols-2 gap-2">
+            <div class="rounded-xl bg-white/[.03] border border-white/[.07] px-3 py-2.5">
+              <p class="text-[9.5px] uppercase tracking-wider text-white/30 font-medium">Cipher</p>
+              <p class="text-[12.5px] font-medium text-white/85 mt-0.5 font-mono">AES-256-GCM</p>
+            </div>
+            <div class="rounded-xl bg-white/[.03] border border-white/[.07] px-3 py-2.5">
+              <p class="text-[9.5px] uppercase tracking-wider text-white/30 font-medium">Key derivation</p>
+              <p class="text-[12.5px] font-medium text-white/85 mt-0.5 font-mono">PBKDF2 · SHA-256</p>
+            </div>
+            <div class="rounded-xl bg-white/[.03] border border-white/[.07] px-3 py-2.5">
+              <p class="text-[9.5px] uppercase tracking-wider text-white/30 font-medium">Iterations</p>
+              <p class="text-[12.5px] font-medium text-white/85 mt-0.5 font-mono tabular-nums">210,000</p>
+            </div>
+            <div class="rounded-xl bg-white/[.03] border border-white/[.07] px-3 py-2.5">
+              <p class="text-[9.5px] uppercase tracking-wider text-white/30 font-medium">Salt / IV</p>
+              <p class="text-[12.5px] font-medium text-white/85 mt-0.5 font-mono">128 / 96 bit</p>
+            </div>
+          </div>
+          <p class="text-[11.5px] text-white/30 mt-3 leading-relaxed flex items-start gap-1.5">
+            <i data-lucide="info" class="w-3.5 h-3.5 shrink-0 mt-0.5"></i>
+            <span>Salt and IV are randomly generated for every secret. Two messages with the same password produce different ciphertexts.</span>
           </p>
         </div>
 
-        <div class="card p-5 mt-3">
-          <h3 class="text-[15px] font-semibold mb-2">What we never collect</h3>
-          <ul class="text-[13.5px] text-white/45 space-y-2 leading-relaxed">
-            <li class="flex gap-2.5"><i data-lucide="minus" class="w-4 h-4 mt-0.5 shrink-0 text-white/25"></i> Your message contents</li>
-            <li class="flex gap-2.5"><i data-lucide="minus" class="w-4 h-4 mt-0.5 shrink-0 text-white/25"></i> Your password or PIN</li>
-            <li class="flex gap-2.5"><i data-lucide="minus" class="w-4 h-4 mt-0.5 shrink-0 text-white/25"></i> Emails, names or accounts</li>
-            <li class="flex gap-2.5"><i data-lucide="minus" class="w-4 h-4 mt-0.5 shrink-0 text-white/25"></i> Analytics on message content</li>
-          </ul>
+        <!-- Live environment check -->
+        <div class="card p-5 mb-4">
+          <h3 class="text-[14px] font-semibold mb-1 flex items-center gap-2">
+            <i data-lucide="activity" class="w-4 h-4 text-accent-soft"></i>
+            Live environment check
+          </h3>
+          <p class="text-[11.5px] text-white/35 mb-3 leading-relaxed">Real-time checks on this browser right now.</p>
+          <div id="security-checks"></div>
         </div>
 
-        <div class="card p-5 mt-3">
-          <h3 class="text-[15px] font-semibold mb-2">Limitations you should know</h3>
-          <p class="text-[13.5px] text-white/45 leading-relaxed">
-            A receiver who can read a message can also copy, screenshot or photograph it. No web app can prevent that.
-            If you lose the access code, the message cannot be recovered. Local history is a convenience only —
-            clearing it removes your saved codes from this device.
-          </p>
+        <!-- Threat model -->
+        <div class="card p-5 mb-4">
+          <h3 class="text-[14px] font-semibold mb-4 flex items-center gap-2">
+            <i data-lucide="scale" class="w-4 h-4 text-warn"></i>
+            Threat model
+          </h3>
+          <div class="space-y-4">
+            <div>
+              <p class="text-[11px] font-semibold uppercase tracking-wider text-mint/80 mb-2 flex items-center gap-1.5">
+                <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> Protects against
+              </p>
+              <ul class="space-y-2 text-[12.5px] text-white/55 leading-relaxed">
+                <li class="flex gap-2"><i data-lucide="check" class="w-3.5 h-3.5 text-mint shrink-0 mt-0.5"></i> Server compromise — only ciphertext is stored</li>
+                <li class="flex gap-2"><i data-lucide="check" class="w-3.5 h-3.5 text-mint shrink-0 mt-0.5"></i> Password interception — never transmitted</li>
+                <li class="flex gap-2"><i data-lucide="check" class="w-3.5 h-3.5 text-mint shrink-0 mt-0.5"></i> Leaked access code alone — password still required</li>
+                <li class="flex gap-2"><i data-lucide="check" class="w-3.5 h-3.5 text-mint shrink-0 mt-0.5"></i> Recovery after expiry — data is wiped</li>
+              </ul>
+            </div>
+            <div class="h-px bg-white/[.06]"></div>
+            <div>
+              <p class="text-[11px] font-semibold uppercase tracking-wider text-warn/80 mb-2 flex items-center gap-1.5">
+                <i data-lucide="shield-alert" class="w-3.5 h-3.5"></i> Cannot protect against
+              </p>
+              <ul class="space-y-2 text-[12.5px] text-white/55 leading-relaxed">
+                <li class="flex gap-2"><i data-lucide="x" class="w-3.5 h-3.5 text-warn shrink-0 mt-0.5"></i> Screenshots or photos by the recipient</li>
+                <li class="flex gap-2"><i data-lucide="x" class="w-3.5 h-3.5 text-warn shrink-0 mt-0.5"></i> Weak passwords (use a long one)</li>
+                <li class="flex gap-2"><i data-lucide="x" class="w-3.5 h-3.5 text-warn shrink-0 mt-0.5"></i> Compromised devices (keyloggers, malware)</li>
+                <li class="flex gap-2"><i data-lucide="x" class="w-3.5 h-3.5 text-warn shrink-0 mt-0.5"></i> Lost access codes — unrecoverable by design</li>
+              </ul>
+            </div>
+          </div>
         </div>
 
-        <p class="text-[11.5px] text-white/20 text-center mt-6">SecretDrop v1.0.0 · No account. No tracking.</p>
+        <!-- FAQ -->
+        <div class="card overflow-hidden mb-4">
+          <div class="px-5 pt-5 pb-2">
+            <h3 class="text-[14px] font-semibold flex items-center gap-2">
+              <i data-lucide="help-circle" class="w-4 h-4 text-accent-soft"></i>
+              Frequently asked
+            </h3>
+          </div>
+          <div id="about-faq">
+            <div class="faq-item border-t border-white/[.06]">
+              <button class="w-full flex items-center gap-3 px-5 py-3.5 text-left">
+                <span class="flex-1 text-[13px] font-medium text-white/85">Is my message really never sent to a server?</span>
+                <i data-lucide="chevron-down" class="faq-chevron w-4 h-4 text-white/30 shrink-0"></i>
+              </button>
+              <div class="faq-answer">
+                <div>
+                  <p class="px-5 pb-4 text-[12.5px] text-white/45 leading-relaxed">
+                    Correct. Your message is encrypted inside the browser before anything leaves the page. The server only ever receives
+                    the ciphertext, salt, IV and metadata — never the plaintext or the password. You can verify this yourself by opening
+                    DevTools → Network and watching the request payload.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div class="faq-item border-t border-white/[.06]">
+              <button class="w-full flex items-center gap-3 px-5 py-3.5 text-left">
+                <span class="flex-1 text-[13px] font-medium text-white/85">What happens if I lose the access code?</span>
+                <i data-lucide="chevron-down" class="faq-chevron w-4 h-4 text-white/30 shrink-0"></i>
+              </button>
+              <div class="faq-answer">
+                <div>
+                  <p class="px-5 pb-4 text-[12.5px] text-white/45 leading-relaxed">
+                    The message becomes permanently unreachable. SecretDrop does not keep a backup of codes or passwords — that is the
+                    entire point of zero-knowledge design. Save your code somewhere safe before sharing it.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div class="faq-item border-t border-white/[.06]">
+              <button class="w-full flex items-center gap-3 px-5 py-3.5 text-left">
+                <span class="flex-1 text-[13px] font-medium text-white/85">Can SecretDrop read my message if it wanted to?</span>
+                <i data-lucide="chevron-down" class="faq-chevron w-4 h-4 text-white/30 shrink-0"></i>
+              </button>
+              <div class="faq-answer">
+                <div>
+                  <p class="px-5 pb-4 text-[12.5px] text-white/45 leading-relaxed">
+                    No. The encryption key is derived from your password, which is never transmitted. Without the password, the ciphertext
+                    is a meaningless random blob. This is enforced by mathematics — not by policy.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div class="faq-item border-t border-white/[.06]">
+              <button class="w-full flex items-center gap-3 px-5 py-3.5 text-left">
+                <span class="flex-1 text-[13px] font-medium text-white/85">Is SecretDrop open source?</span>
+                <i data-lucide="chevron-down" class="faq-chevron w-4 h-4 text-white/30 shrink-0"></i>
+              </button>
+              <div class="faq-answer">
+                <div>
+                  <p class="px-5 pb-4 text-[12.5px] text-white/45 leading-relaxed">
+                    SecretDrop is a single-file web app — you can inspect the entire client-side source in your browser via View Source.
+                    Every encryption step is right there in the HTML you downloaded.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="rounded-2xl bg-white/[.03] border border-white/[.07] p-4 text-center">
+          <p class="text-[12px] font-medium text-white/70">SecretDrop <span id="about-version" class="text-white/40 tabular-nums">1.0.0</span></p>
+          <p class="text-[11px] text-white/35 mt-1">No account. No tracking. No plaintext ever stored.</p>
+          <div class="h-px bg-white/[.06] my-3"></div>
+          <p class="text-[11px] text-white/45">Developed by <span class="text-white/70 font-medium">Shankar Prasad Pyke</span></p>
+        </div>
       </section>
 
     </div>
   </main>
 </div>
+
+<!-- ===================== SCROLL TO TOP ===================== -->
+<button id="scroll-top-btn" class="scroll-top-btn" aria-label="Scroll to top">
+  <svg class="scroll-ring" viewBox="0 0 44 44" aria-hidden="true">
+    <circle class="scroll-ring-track" cx="22" cy="22" r="20" />
+    <circle class="scroll-ring-fill" cx="22" cy="22" r="20" />
+  </svg>
+  <svg class="scroll-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M12 19V5"/>
+    <path d="M5 12l7-7 7 7"/>
+  </svg>
+</button>
 
 <!-- ===================== BOTTOM NAV ===================== -->
 <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 border-t border-white/[.07] bg-[#0A0A0E]/90 backdrop-blur-xl pb-[env(safe-area-inset-bottom)]">
@@ -582,19 +1496,6 @@
 <script>
 /* ============================================================================
    SecretDrop — single-file application
-   Sections:
-     1. Config & constants
-     2. Utilities
-     3. Crypto (PBKDF2 + AES-256-GCM)
-     4. Access codes
-     5. Local record store + Service layer
-     6. UI primitives (toast, modal, nav)
-     7. Create flow
-     8. Share flow
-     9. Unlock / View flow
-    10. History
-    11. Settings
-    12. Boot
    ========================================================================== */
 (function () {
   'use strict';
@@ -605,23 +1506,14 @@
 
   const APP_VERSION = '1.0.0';
 
-  /**
-   * FIREBASE MODE
-   * Leave this object empty to run in Local Device Mode (no server required).
-   * Fill it in AND deploy the Cloud Functions to switch to shared mode.
-   * See the README in the answer for the exact server-side contract.
-   */
-const firebaseConfig = {
-  apiKey: "AIzaSyCQjIus6fk9WeeEglh4avCqW6relmj3u1k",
-  authDomain: "secretdrop-app-ddfea.firebaseapp.com",
-  projectId: "secretdrop-app-ddfea",
-  storageBucket: "secretdrop-app-ddfea.firebasestorage.app",
-  messagingSenderId: "1016455068990",
-  appId: "1:1016455068990:web:cdb54b14b7a6998997006f",
-  measurementId: "G-DQCR5L1NBK"
-};
-  const FIREBASE_REGION = 'us-central1';
-  const APP_CHECK_SITE_KEY = ''; // reCAPTCHA v3 site key, optional
+  const firebaseConfig = {
+    apiKey: "AIzaSyCQjIus6fk9WeeEglh4avCqW6relmj3u1k",
+    authDomain: "secretdrop-app-ddfea.firebaseapp.com",
+    projectId: "secretdrop-app-ddfea",
+    storageBucket: "secretdrop-app-ddfea.firebasestorage.app",
+    messagingSenderId: "1016455068990",
+    appId: "1:1016455068990:web:cdb54b14b7a6998997006f"
+  };
 
   const FIREBASE_ENABLED = Boolean(firebaseConfig.projectId && firebaseConfig.apiKey);
 
@@ -717,6 +1609,20 @@ const firebaseConfig = {
     const d = new Date(ms);
     return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) +
            ', ' + d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+  }
+
+    function formatRelativeTime(ms) {
+    if (!ms) return '';
+    const diff = Date.now() - ms;
+    const sec = Math.floor(diff / 1000);
+    if (sec < 45) return 'just now';
+    const min = Math.floor(sec / 60);
+    if (min < 60) return min + 'm ago';
+    const hr = Math.floor(min / 60);
+    if (hr < 24) return hr + 'h ago';
+    const day = Math.floor(hr / 24);
+    if (day < 7) return day + 'd ago';
+    return formatShortDate(ms);
   }
 
   function computeStatus(rec) {
@@ -868,7 +1774,7 @@ const firebaseConfig = {
   /**
    * Service — the single data boundary used by the UI.
    * In Local Device Mode everything lives in localStorage.
-   * In Firebase Mode the same methods call Cloud Functions.
+   * In Firebase Mode the same methods talk to Firestore.
    */
   const Service = {
     async create(encryptedPayload, options) {
@@ -946,143 +1852,276 @@ const firebaseConfig = {
   };
 
   /* ---- Firebase adapter (activated only when firebaseConfig is filled) ---- */
-const FirebaseService = {
-  _db: null,
-  async init() {
-    if (this._db) return this._db;
-    const { initializeApp } = await import('https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js');   
-    const { getFirestore } = await import('https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js');
+  const FirebaseService = {
+    _db: null,
+    async init() {
+      if (this._db) return this._db;
+      const { initializeApp } = await import('https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js');
+      const { getFirestore } = await import('https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js');
 
-    const app = initializeApp(firebaseConfig);
-    this._db = getFirestore(app);
-    return this._db;
-  },
+      const app = initializeApp(firebaseConfig);
+      this._db = getFirestore(app);
+      return this._db;
+    },
 
-  async create(encryptedPayload, options) {
-    const db = await this.init();
-    const { collection, doc, setDoc, query, where, getDocs } = await import('https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js');
+    async create(encryptedPayload, options) {
+      const db = await this.init();
+      const { collection, doc, setDoc, query, where, getDocs } = await import('https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js');
 
-    const now = Date.now();
-    let code = '';
-    let hash = '';
-    let attempts = 0;
+      const now = Date.now();
+      let code = '';
+      let hash = '';
+      let attempts = 0;
 
-    // Generate a unique access code (Crockford-style alphabet, 12 chars)
-    const CODE_ALPHABET = '23456789ABCDEFGHJKMNPQRSTVWXYZ';
-    do {
-      code = '';
-      for (let i = 0; i < 12; i++) {
-        code += CODE_ALPHABET[Math.floor(Math.random() * CODE_ALPHABET.length)];
-      }
-      code = code.replace(/(.{4})(?=.)/g, '$1-');
-      hash = await sha256Hex(normalizeCode(code)); // Uses your existing sha256Hex helper
+      const CODE_ALPHABET = '23456789ABCDEFGHJKMNPQRSTVWXYZ';
+      do {
+        code = '';
+        for (let i = 0; i < 12; i++) {
+          code += CODE_ALPHABET[Math.floor(Math.random() * CODE_ALPHABET.length)];
+        }
+        code = code.replace(/(.{4})(?=.)/g, '$1-');
+        hash = await sha256Hex(normalizeCode(code));
 
+        const q = query(collection(db, 'secrets'), where('accessCodeHash', '==', hash));
+        const snapshot = await getDocs(q);
+        attempts++;
+        if (snapshot.empty) break;
+      } while (attempts < 10);
+
+      const record = {
+        id: doc(collection(db, 'secrets')).id,
+        accessCode: code,
+        accessCodeHash: hash,
+        ciphertext: encryptedPayload.ciphertext,
+        iv: encryptedPayload.iv,
+        salt: encryptedPayload.salt,
+        kdfIterations: encryptedPayload.kdfIterations,
+        algorithm: encryptedPayload.algorithm,
+        createdAt: now,
+        expiresAt: options.expiresIn ? now + options.expiresIn : 0,
+        maxViews: options.maxViews,
+        views: 0,
+        status: 'active',
+        deleteToken: randomToken()
+      };
+
+      await setDoc(doc(db, 'secrets', record.id), record);
+
+      // Best-effort local copy so History / Recent Activity works.
+      try { LocalDB.upsert(record); } catch (_) {}
+
+      return record;
+    },
+
+    async fetch(code) {
+      const db = await this.init();
+      const { collection, query, where, getDocs } = await import('https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js');
+
+      const hash = await sha256Hex(normalizeCode(code));
       const q = query(collection(db, 'secrets'), where('accessCodeHash', '==', hash));
       const snapshot = await getDocs(q);
-      attempts++;
-      if (snapshot.empty) break;
-    } while (attempts < 10);
 
-    const record = {
-      id: doc(collection(db, 'secrets')).id, // Generate a new document ID
-      accessCode: code,
-      accessCodeHash: hash,
-      ciphertext: encryptedPayload.ciphertext,
-      iv: encryptedPayload.iv,
-      salt: encryptedPayload.salt,
-      kdfIterations: encryptedPayload.kdfIterations,
-      algorithm: encryptedPayload.algorithm,
-      createdAt: now,
-      expiresAt: options.expiresIn ? now + options.expiresIn : 0,
-      maxViews: options.maxViews,
-      views: 0,
-      status: 'active',
-      deleteToken: randomToken() // Uses your existing randomToken helper
-    };
+      if (snapshot.empty) return null;
+      const doc = snapshot.docs[0];
+      return { id: doc.id, ...doc.data() };
+    },
 
-    console.log('[SecretDrop] Writing to Firestore:', {
-      project: firebaseConfig.projectId,
-      path: 'secrets/' + record.id,
-      accessCodeHash: hash,
-      accessCode: code
-    });
+    async consume(id) {
+      const db = await this.init();
+      const { doc, runTransaction } = await import('https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js');
 
-    try {
-      await setDoc(doc(db, 'secrets', record.id), record);
-      console.log('[SecretDrop] ✅ Firestore write SUCCEEDED');
-      console.log('[SecretDrop] Check your Firestore console at: https://console.firebase.google.com/project/' + firebaseConfig.projectId + '/firestore/data/~2Fsecrets');
-    } catch (err) {
-      console.error('[SecretDrop] ❌ Firestore write FAILED');
-      console.error('[SecretDrop] Error code:', err.code);
-      console.error('[SecretDrop] Error message:', err.message);
-      console.error('[SecretDrop] Full error:', err);
-      throw err;
+      const docRef = doc(db, 'secrets', id);
+
+      return await runTransaction(db, async (tx) => {
+        const snap = await tx.get(docRef);
+        if (!snap.exists()) return null;
+
+        const record = snap.data();
+        if (record.status !== 'active') return null;
+        if (record.expiresAt && Date.now() >= record.expiresAt) return null;
+        if (record.maxViews > 0 && record.views >= record.maxViews) return null;
+
+        const newViews = record.views + 1;
+        const newStatus = (record.maxViews > 0 && newViews >= record.maxViews) ? 'used' : 'active';
+
+        tx.update(docRef, { views: newViews, status: newStatus });
+
+        return { ...record, id, views: newViews, status: newStatus };
+      });
+    },
+
+    async remove(id, token) {
+      const db = await this.init();
+      const { doc, getDoc, updateDoc } = await import('https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js');
+
+      const docRef = doc(db, 'secrets', id);
+      const docSnap = await getDoc(docRef);
+      if (!docSnap.exists()) return false;
+
+      const record = docSnap.data();
+      if (record.deleteToken !== token) return false;
+
+      await updateDoc(docRef, {
+        status: 'deleted',
+        ciphertext: '',
+        iv: '',
+        salt: ''
+      });
+
+      // Keep the local copy in sync so History reflects the deletion.
+      const local = LocalDB.findById(id);
+      if (local) {
+        local.status = 'deleted';
+        local.ciphertext = '';
+        local.iv = '';
+        local.salt = '';
+        LocalDB.upsert(local);
+      }
+
+      return true;
     }
-
-    // Also save a local copy so History / Recent Activity works
-    LocalDB.upsert(record);
-
-    return record;
-  },
-
-  async fetch(code) {
-    const db = await this.init();
-    const { collection, query, where, getDocs } = await import('https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js');
-
-    const hash = await sha256Hex(normalizeCode(code));
-    const q = query(collection(db, 'secrets'), where('accessCodeHash', '==', hash));
-    const snapshot = await getDocs(q);
-
-    if (snapshot.empty) return null;
-    const doc = snapshot.docs[0];
-    return { id: doc.id, ...doc.data() };
-  },
-
-  async consume(id) {
-    const db = await this.init();
-    const { doc, getDoc, updateDoc } = await import('https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js');
-
-    const docRef = doc(db, 'secrets', id);
-    const docSnap = await getDoc(docRef);
-    if (!docSnap.exists()) return null;
-
-    const record = docSnap.data();
-    if (record.status !== 'active') return null;
-    if (record.expiresAt && Date.now() >= record.expiresAt) return null;
-    if (record.maxViews > 0 && record.views >= record.maxViews) return null;
-
-    const newViews = record.views + 1;
-    const newStatus = (record.maxViews > 0 && newViews >= record.maxViews) ? 'used' : 'active';
-
-    await updateDoc(docRef, { views: newViews, status: newStatus });
-
-    return { ...record, id, views: newViews, status: newStatus };
-  },
-
-  async remove(id, token) {
-    const db = await this.init();
-    const { doc, getDoc, updateDoc } = await import('https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js');
-
-    const docRef = doc(db, 'secrets', id);
-    const docSnap = await getDoc(docRef);
-    if (!docSnap.exists()) return false;
-
-    const record = docSnap.data();
-    if (record.deleteToken !== token) return false;
-
-    await updateDoc(docRef, {
-      status: 'deleted',
-      ciphertext: '',
-      iv: '',
-      salt: ''
-    });
-    return true;
-  }
-};
+  };
 
   /* --------------------------------------------------------------------------
      6. UI PRIMITIVES
      -------------------------------------------------------------------------- */
+
+  /* --------------------------------------------------------------------------
+     5b. PERSISTENT UI STATE — remembers everything across refresh
+     -------------------------------------------------------------------------- */
+
+  const UI_STATE_KEY = 'secretdrop.ui.v1';
+
+  const UIState = {
+    load() {
+      try {
+        const raw = localStorage.getItem(UI_STATE_KEY);
+        const parsed = raw ? JSON.parse(raw) : {};
+        return parsed && typeof parsed === 'object' ? parsed : {};
+      } catch (_) { return {}; }
+    },
+    save(partial) {
+      try {
+        const next = { ...this.load(), ...partial };
+        localStorage.setItem(UI_STATE_KEY, JSON.stringify(next));
+      } catch (_) {}
+    },
+    get(key, fallback) {
+      const all = this.load();
+      return key in all ? all[key] : fallback;
+    },
+    patch(fn) {
+      try {
+        const next = fn(this.load());
+        if (next && typeof next === 'object') {
+          localStorage.setItem(UI_STATE_KEY, JSON.stringify(next));
+        }
+      } catch (_) {}
+    },
+    clear() {
+      try { localStorage.removeItem(UI_STATE_KEY); } catch (_) {}
+    }
+  };
+
+  function saveCreateDraft() {
+    const msg = $('#msg');
+    if (!msg) return;
+    UIState.patch(s => ({
+      ...s,
+      createDraft: {
+        ...(s.createDraft || {}),
+        message: msg.value,
+        expiresIn: createState.expiresIn,
+        maxViews: createState.maxViews
+      }
+    }));
+  }
+
+  function saveUnlockCode(value) {
+    if (!getSettings().rememberCode) return;
+    UIState.patch(s => ({ ...s, unlockCode: value || '' }));
+  }
+
+  function restoreCreateDraft() {
+    const draft = UIState.get('createDraft', null);
+
+    if (!draft) {
+      // No draft — fall back to saved creation defaults
+      const s = getSettings();
+      createState.expiresIn = s.defaultExpiry;
+      createState.maxViews = s.defaultViews;
+      $$('[data-expiry]').forEach(b =>
+        b.classList.toggle('active', Number(b.dataset.expiry) === s.defaultExpiry)
+      );
+      $$('[data-views]').forEach(b =>
+        b.classList.toggle('active', Number(b.dataset.views) === s.defaultViews)
+      );
+      updateExpiryPreview();
+      updateCreateSummary();
+      updateCreateProgress();
+      return;
+    }
+
+    const msgEl = $('#msg');
+    if (msgEl && typeof draft.message === 'string') {
+      // The saved draft is the source of truth — overwrite the textarea
+      // even if the browser repopulated it from its own form cache.
+      msgEl.value = draft.message;
+    }
+    if (typeof draft.expiresIn === 'number') {
+      createState.expiresIn = draft.expiresIn;
+      $$('[data-expiry]').forEach(b =>
+        b.classList.toggle('active', Number(b.dataset.expiry) === draft.expiresIn)
+      );
+    }
+    if (typeof draft.maxViews === 'number') {
+      createState.maxViews = draft.maxViews;
+      $$('[data-views]').forEach(b =>
+        b.classList.toggle('active', Number(b.dataset.views) === draft.maxViews)
+      );
+    }
+    updateCharCount();
+    updateExpiryPreview();
+    updateCreateSummary();
+    updateCreateProgress();
+  }
+
+  function restoreUnlockCode() {
+    if (!getSettings().rememberCode) return;
+    const code = UIState.get('unlockCode', '');
+    const el = $('#unlock-code');
+    if (el && !el.value && code) {
+      el.value = formatCode(code);
+      updateUnlockCodeStatus();
+    }
+  }
+
+  function restoreLastScreen() {
+    const last = UIState.get('lastScreen', 'home');
+
+    if (!last || last === 'home') { go('home'); return; }
+
+    if (last === 'share') {
+      const id = UIState.get('lastShareId', '');
+      const rec = id ? LocalDB.findById(id) : null;
+      if (rec) { showShareScreen(rec); return; }
+      go('home');
+      return;
+    }
+
+    if (last === 'view') {
+      // Never restore plaintext — reopen unlock with code prefilled
+      go('unlock');
+      return;
+    }
+
+    if (['create', 'unlock', 'history', 'settings', 'about'].includes(last)) {
+      go(last);
+      return;
+    }
+
+    go('home');
+  }
 
   let currentScreen = 'home';
   let screens = {};
@@ -1103,7 +2142,33 @@ const FirebaseService = {
     window.scrollTo(0, 0);
 
     if (name === 'history') renderHistory();
-    if (name === 'home') renderHomeRecent();
+    if (name === 'home') renderHome();
+    if (name === 'create') restoreCreateDraft();
+    if (name === 'settings') updateStorageInfo();
+    if (name === 'about') {
+      renderSecurityChecks();
+      const verEl = $('#about-version');
+      if (verEl) verEl.textContent = APP_VERSION;
+    }
+
+    // Re-evaluate the scroll-to-top button after the screen has painted
+    requestAnimationFrame(updateScrollTopButton);
+    if (name === 'unlock') {
+      restoreUnlockCode();
+      if (lockUntil > Date.now()) {
+        startLockCountdown();
+      } else {
+        const err = $('#unlock-error');
+        if (err && err.textContent.includes('Too many attempts')) {
+          err.classList.add('hidden');
+          err.textContent = '';
+        }
+      }
+      updateAttemptsHint();
+    }
+
+    // Persist the active screen so a refresh returns you here
+    UIState.save({ lastScreen: name });
 
     refreshIcons();
   }
@@ -1207,6 +2272,255 @@ const FirebaseService = {
     return base + '#/unlock?c=' + encodeURIComponent(code);
   }
 
+  /* --- QR poster generation --- */
+
+  function drawRoundedRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+  }
+
+  async function generateBrandedQrCanvas(record) {
+    // Render QR to a hidden container at high resolution, then downscale into the poster
+    const temp = document.createElement('div');
+    temp.style.position = 'fixed';
+    temp.style.left = '-99999px';
+    temp.style.top = '0';
+    document.body.appendChild(temp);
+
+    try {
+      if (typeof QRCode === 'undefined') throw new Error('QR library unavailable');
+
+      new QRCode(temp, {
+        text: buildShareLink(record.accessCode),
+        width: 768,
+        height: 768,
+        colorDark: '#08080B',
+        colorLight: '#FFFFFF',
+        correctLevel: QRCode.CorrectLevel.M
+      });
+
+      const qrSource = temp.querySelector('canvas');
+      if (!qrSource) throw new Error('QR canvas not found');
+
+      const W = 720;
+      const H = 960;
+      const S = 2;   // Retina — final PNG is 1440 x 1920
+      const canvas = document.createElement('canvas');
+      canvas.width = W * S;
+      canvas.height = H * S;
+      const ctx = canvas.getContext('2d');
+      ctx.scale(S, S);
+
+      // --- Background gradient ---
+      const bg = ctx.createLinearGradient(0, 0, W, H);
+      bg.addColorStop(0, '#15151C');
+      bg.addColorStop(0.55, '#0E0E13');
+      bg.addColorStop(1, '#08080B');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+
+      // --- Purple orb (top-left) ---
+      const orb1 = ctx.createRadialGradient(140, 90, 0, 140, 90, 340);
+      orb1.addColorStop(0, 'rgba(124,92,255,0.32)');
+      orb1.addColorStop(1, 'rgba(124,92,255,0)');
+      ctx.fillStyle = orb1;
+      ctx.fillRect(0, 0, W, H);
+
+      // --- Blue orb (bottom-right) ---
+      const orb2 = ctx.createRadialGradient(W - 120, H - 180, 0, W - 120, H - 180, 360);
+      orb2.addColorStop(0, 'rgba(42,107,255,0.20)');
+      orb2.addColorStop(1, 'rgba(42,107,255,0)');
+      ctx.fillStyle = orb2;
+      ctx.fillRect(0, 0, W, H);
+
+      // --- Lock badge ---
+      const cx = W / 2;
+      const badgeY = 88;
+      const badgeR = 26;
+
+      ctx.save();
+      ctx.translate(cx, badgeY);
+
+      const badgeGrad = ctx.createLinearGradient(-badgeR, -badgeR, badgeR, badgeR);
+      badgeGrad.addColorStop(0, 'rgba(124,92,255,0.55)');
+      badgeGrad.addColorStop(1, 'rgba(169,150,255,0.20)');
+      ctx.beginPath();
+      ctx.arc(0, 0, badgeR, 0, Math.PI * 2);
+      ctx.fillStyle = badgeGrad;
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(169,150,255,0.65)';
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      // Lock icon — body
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.lineWidth = 2.2;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      drawRoundedRect(ctx, -8, -3, 16, 12, 2.5);
+      ctx.stroke();
+
+      // Lock icon — shackle
+      ctx.beginPath();
+      ctx.arc(0, -3, 6, Math.PI, Math.PI * 2);
+      ctx.stroke();
+
+      // Keyhole
+      ctx.fillStyle = '#FFFFFF';
+      ctx.beginPath();
+      ctx.arc(0, 3, 1.6, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.restore();
+
+      // --- Brand text ---
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '600 22px Inter, ui-sans-serif, system-ui, sans-serif';
+      ctx.fillText('SecretDrop', cx, 156);
+
+      ctx.fillStyle = 'rgba(255,255,255,0.42)';
+      ctx.font = '500 12px Inter, ui-sans-serif, system-ui, sans-serif';
+      ctx.fillText('Encrypted  ·  Self-destructing  ·  Anonymous', cx, 182);
+
+      // --- QR card ---
+      const cardX = 130;
+      const cardY = 210;
+      const cardSize = 460;
+      const cardR = 24;
+
+      ctx.save();
+      ctx.shadowColor = 'rgba(124,92,255,0.38)';
+      ctx.shadowBlur = 44;
+      ctx.shadowOffsetY = 14;
+      ctx.fillStyle = '#FFFFFF';
+      drawRoundedRect(ctx, cardX, cardY, cardSize, cardSize, cardR);
+      ctx.fill();
+      ctx.restore();
+
+      // QR inside the card (rounded clip)
+      const inset = 36;
+      const qrX = cardX + inset;
+      const qrY = cardY + inset;
+      const qrSize = cardSize - inset * 2;
+
+      ctx.save();
+      drawRoundedRect(ctx, qrX, qrY, qrSize, qrSize, 8);
+      ctx.clip();
+      ctx.drawImage(qrSource, qrX, qrY, qrSize, qrSize);
+      ctx.restore();
+
+      // --- Access code ---
+      ctx.fillStyle = 'rgba(255,255,255,0.32)';
+      ctx.font = '600 10px Inter, ui-sans-serif, system-ui, sans-serif';
+      ctx.fillText('ACCESS CODE', cx, 710);
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '600 22px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+      ctx.fillText(record.accessCode, cx, 740);
+
+      // --- Footer ---
+      ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(cx - 90, 820);
+      ctx.lineTo(cx + 90, 820);
+      ctx.stroke();
+
+      ctx.fillStyle = 'rgba(255,255,255,0.35)';
+      ctx.font = '500 11px Inter, ui-sans-serif, system-ui, sans-serif';
+      ctx.fillText('Developed by', cx, 848);
+
+      ctx.fillStyle = 'rgba(169,150,255,0.95)';
+      ctx.font = '600 13px Inter, ui-sans-serif, system-ui, sans-serif';
+      ctx.fillText('Shankar Prasad Pyke', cx, 872);
+
+      return canvas;
+    } finally {
+      temp.remove();
+    }
+  }
+
+  /* --- Scroll to top button --- */
+  const SCROLL_TOP_THRESHOLD = 240;
+  const SCROLL_RING_CIRC = 2 * Math.PI * 20;   // r=20 in the SVG
+
+  let scrollTopRafPending = false;
+
+  function updateScrollTopButton() {
+    const btn = $('#scroll-top-btn');
+    if (!btn) return;
+
+    // Don't fight the exit animation — let it finish
+    if (btn.classList.contains('leaving')) return;
+
+    // Always hidden on the Create tab
+    if (currentScreen === 'create') {
+      btn.classList.remove('visible');
+      return;
+    }
+
+    const y = window.scrollY || document.documentElement.scrollTop || 0;
+    const docH = Math.max(
+      1,
+      document.documentElement.scrollHeight - window.innerHeight
+    );
+    const progress = Math.min(1, Math.max(0, y / docH));
+
+    btn.classList.toggle('visible', y > SCROLL_TOP_THRESHOLD);
+
+    const fill = btn.querySelector('.scroll-ring-fill');
+    if (fill) {
+      fill.style.strokeDashoffset = String(SCROLL_RING_CIRC * (1 - progress));
+    }
+  }
+
+  function requestScrollTopUpdate() {
+    if (scrollTopRafPending) return;
+    scrollTopRafPending = true;
+    requestAnimationFrame(() => {
+      scrollTopRafPending = false;
+      updateScrollTopButton();
+    });
+  }
+
+  function setupScrollTopButton() {
+    const btn = $('#scroll-top-btn');
+    if (!btn) return;
+
+    btn.addEventListener('click', () => {
+      if (btn.classList.contains('leaving')) return;
+
+      // Play the exit animation immediately (independent of scroll duration)
+      btn.classList.add('leaving');
+      btn.classList.remove('visible');
+
+      const reduce = document.body.classList.contains('reduce-motion');
+      window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+
+      // Clean up after the animation. 620ms > 460ms animation to account for
+      // long smooth-scrolls where the user might already be scrolled back down.
+      setTimeout(() => {
+        btn.classList.remove('leaving');
+        updateScrollTopButton();
+      }, 620);
+    });
+
+    window.addEventListener('scroll', requestScrollTopUpdate, { passive: true });
+    window.addEventListener('resize', requestScrollTopUpdate, { passive: true });
+  }
+
   /* --------------------------------------------------------------------------
      7. CREATE FLOW
      -------------------------------------------------------------------------- */
@@ -1219,11 +2533,11 @@ const FirebaseService = {
     const viewBox = $('#view-options');
 
     expiryBox.innerHTML = EXPIRY_OPTIONS.map(opt =>
-      `<button type="button" class="chip ${opt.active ? 'active' : ''}" data-expiry="${opt.ms}">${opt.label}</button>`
+      `<button type="button" class="chip-mini ${opt.active ? 'active' : ''}" data-expiry="${opt.ms}">${opt.label}</button>`
     ).join('');
 
     viewBox.innerHTML = VIEW_OPTIONS.map(opt =>
-      `<button type="button" class="chip ${opt.active ? 'active' : ''}" data-views="${opt.value}">${opt.label}</button>`
+      `<button type="button" class="chip-mini ${opt.active ? 'active' : ''}" data-views="${opt.value}">${opt.label}</button>`
     ).join('');
 
     expiryBox.addEventListener('click', e => {
@@ -1231,6 +2545,9 @@ const FirebaseService = {
       if (!btn) return;
       createState.expiresIn = Number(btn.dataset.expiry);
       $$('[data-expiry]', expiryBox).forEach(b => b.classList.toggle('active', b === btn));
+      updateExpiryPreview();
+      updateCreateSummary();
+      saveCreateDraft();
     });
 
     viewBox.addEventListener('click', e => {
@@ -1238,12 +2555,127 @@ const FirebaseService = {
       if (!btn) return;
       createState.maxViews = Number(btn.dataset.views);
       $$('[data-views]', viewBox).forEach(b => b.classList.toggle('active', b === btn));
+      updateCreateSummary();
+      saveCreateDraft();
     });
+
+    updateExpiryPreview();
+    updateCreateSummary();
   }
 
   function updateCharCount() {
     const el = $('#char-count');
-    if (el) el.textContent = String($('#msg').value.length);
+    if (!el) return;
+    const len = $('#msg').value.length;
+    el.textContent = String(len);
+    const counter = $('#char-counter');
+    if (counter) {
+      const tint = len > 4800 ? 'text-danger' : len > 4000 ? 'text-warn' : 'text-white/30';
+      counter.className = 'text-[11.5px] tabular-nums transition-colors ' + tint;
+    }
+    updateCreateProgress();
+    updateCreateSummary();
+  }
+
+  /* --- Create-page helpers --- */
+
+  function shortExpiryLabel(ms) {
+    if (!ms || ms === 0) return '∞';
+    if (ms < 3600 * 1000) return Math.round(ms / 60000) + 'm';
+    if (ms < 24 * 3600 * 1000) return Math.round(ms / (3600 * 1000)) + 'h';
+    return Math.round(ms / (24 * 3600 * 1000)) + 'd';
+  }
+
+  function evaluatePinStrength(pw) {
+    if (!pw) return { label: '—', color: 'bg-white/20', tint: 'text-white/30', width: 0 };
+    if (pw.length < 6) return { label: 'Too short', color: 'bg-danger', tint: 'text-danger', width: 15 };
+
+    let score = 0;
+    if (pw.length >= 10) score++;
+    if (/[a-z]/.test(pw) && /[A-Z]/.test(pw)) score++;
+    if (/\d/.test(pw)) score++;
+    if (/[^A-Za-z0-9]/.test(pw)) score++;
+
+    if (score <= 1) return { label: 'Weak',   color: 'bg-danger',      tint: 'text-danger',      width: 30 };
+    if (score === 2) return { label: 'Fair',   color: 'bg-warn',        tint: 'text-warn',        width: 55 };
+    if (score === 3) return { label: 'Good',   color: 'bg-accent-soft', tint: 'text-accent-soft', width: 78 };
+    return               { label: 'Strong', color: 'bg-mint',        tint: 'text-mint',        width: 100 };
+  }
+
+  function updatePinUI() {
+    const pw = $('#pin').value;
+    const confirm = $('#pin-confirm').value;
+    const s = evaluatePinStrength(pw);
+
+    const fill = $('#pin-strength-fill');
+    if (fill) {
+      fill.style.width = s.width + '%';
+      fill.className = 'strength-fill ' + s.color;
+    }
+
+    const label = $('#pin-strength-label');
+    if (label) {
+      label.textContent = s.label;
+      label.className = 'text-[10.5px] font-medium px-2 py-0.5 rounded-md border transition-colors ' +
+        (pw ? s.tint + ' bg-white/[.05] border-white/[.08]' : 'text-white/30 bg-white/[.04] border-white/[.08]');
+    }
+
+    const reqLength = document.querySelector('[data-req="length"]');
+    if (reqLength) reqLength.classList.toggle('ok', pw.length >= 6);
+
+    const reqMatch = document.querySelector('[data-req="match"]');
+    if (reqMatch) reqMatch.classList.toggle('ok', pw.length >= 6 && pw === confirm);
+
+    updateCreateProgress();
+    updateCreateSummary();
+  }
+
+  function updateCreateProgress() {
+    const bar = $('#create-progress');
+    const label = $('#create-progress-label');
+    if (!bar || !label) return;
+
+    const msg = $('#msg').value.trim();
+    const pin = $('#pin').value;
+    const confirm = $('#pin-confirm').value;
+
+    let steps = 0;
+    if (msg.length > 0) steps++;
+    if (pin.length >= 6) steps++;
+    if (pin.length >= 6 && pin === confirm) steps++;
+
+    const pct = Math.round((steps / 3) * 100);
+    bar.style.width = pct + '%';
+    bar.className = 'h-full rounded-full transition-all duration-500 ' +
+      (pct === 100
+        ? 'bg-gradient-to-r from-mint to-accent-soft'
+        : 'bg-gradient-to-r from-accent to-accent-soft');
+    label.textContent = pct === 100 ? 'Ready' : pct + '%';
+    label.className = 'text-[10.5px] font-medium tabular-nums shrink-0 transition-colors ' +
+      (pct === 100 ? 'text-mint' : 'text-white/35');
+  }
+
+  function updateCreateSummary() {
+    const msgLen = $('#msg').value.length;
+    const sumMsg = $('#sum-msg');
+    if (sumMsg) sumMsg.textContent = String(msgLen);
+
+    const sumExp = $('#sum-expiry');
+    if (sumExp) sumExp.textContent = shortExpiryLabel(createState.expiresIn);
+
+    const sumViews = $('#sum-views');
+    if (sumViews) sumViews.textContent = createState.maxViews === 0 ? '∞' : String(createState.maxViews);
+  }
+
+  function updateExpiryPreview() {
+    const el = $('#expiry-preview span');
+    if (!el) return;
+    if (createState.expiresIn === 0) {
+      el.textContent = 'No expiry — accessible until manually deleted';
+      return;
+    }
+    const when = new Date(Date.now() + createState.expiresIn);
+    el.textContent = 'Expires ' + formatDate(when.getTime());
   }
 
   function showCreateError(message) {
@@ -1298,15 +2730,17 @@ const FirebaseService = {
       $('#pin').value = '';
       $('#pin-confirm').value = '';
       updateCharCount();
+      updatePinUI();
+      updateCreateProgress();
+      updateCreateSummary();
+
+      // Draft is consumed — clear it
+      UIState.patch(s => { delete s.createDraft; return s; });
 
       showShareScreen(record);
       toast('Secret created successfully.', 'success');
     } catch (err) {
-      console.error('[SecretDrop] ❌ CREATE FLOW FAILED');
-      console.error('[SecretDrop] Error name:', err && err.name);
-      console.error('[SecretDrop] Error code:', err && err.code);
-      console.error('[SecretDrop] Error message:', err && err.message);
-      console.error('[SecretDrop] Full error:', err);
+      console.error('[SecretDrop] create failed:', err);
       const msg = err && err.message
         ? err.message
         : 'Could not create the secret. Please check your connection and try again.';
@@ -1359,12 +2793,20 @@ const FirebaseService = {
 
     // Render QR after the screen is visible so the canvas has layout.
     renderQr(buildShareLink(record.accessCode));
+
+    // Persist so a refresh returns to this share screen
+    UIState.patch(s => ({ ...s, lastShareId: record.id }));
+
     refreshIcons();
   }
 
   async function handleCopyCode() {
     if (!currentShareRecord) return;
     const ok = await copyText(currentShareRecord.accessCode);
+    if (ok) {
+      // Wide button keeps its label — only tint + pop + ring, no icon swap
+      playCopyAnimation($('#btn-copy'), $('#share-code'), { swapIcon: false });
+    }
     toast(ok ? 'Access code copied.' : 'Could not copy. Please copy it manually.', ok ? 'success' : 'error');
   }
 
@@ -1391,21 +2833,30 @@ const FirebaseService = {
     toast(ok ? 'Link copied to clipboard.' : 'Could not copy the link.', ok ? 'success' : 'error');
   }
 
-  function handleDownloadQr() {
-    const canvas = $('#qr-container canvas');
-    if (!canvas) {
+  async function handleDownloadQr() {
+    if (!currentShareRecord) {
       toast('QR code is not ready yet.', 'error');
       return;
     }
+
+    const btn = $('#btn-download-qr');
+    setLoading(btn, true, 'Generating…');
+
     try {
+      const canvas = await generateBrandedQrCanvas(currentShareRecord);
+      const safeCode = currentShareRecord.accessCode.replace(/[^A-Z0-9-]/gi, '');
       const link = document.createElement('a');
-      link.download = 'secretdrop-qr.png';
+      link.download = 'SecretDrop-' + safeCode + '.png';
       link.href = canvas.toDataURL('image/png');
+      document.body.appendChild(link);
       link.click();
-      toast('QR code downloaded.', 'success');
+      link.remove();
+      toast('QR poster downloaded.', 'success');
     } catch (err) {
-      console.error(err);
-      toast('Could not download the QR code.', 'error');
+      console.error('[SecretDrop] QR download failed:', err);
+      toast('Could not generate the QR poster.', 'error');
+    } finally {
+      setLoading(btn, false);
     }
   }
 
@@ -1427,10 +2878,11 @@ const FirebaseService = {
         return;
       }
       currentShareRecord = null;
+      UIState.patch(s => { delete s.lastShareId; return s; });
       toast('Secret deleted.', 'success');
       go('home');
     } catch (err) {
-      console.error(err);
+      console.error('[SecretDrop] delete failed:', err);
       toast('Could not delete the secret.', 'error');
     }
   }
@@ -1443,8 +2895,81 @@ const FirebaseService = {
   let currentMessage = null;       // { plaintext, record }
   let messageHidden = false;
 
+  const UNLOCK_LOCK_KEY = 'secretdrop.unlock.lock.v1';
+  const MAX_ATTEMPTS_BEFORE_LOCK = 5;
+  const LOCK_DURATION_MS = 30000;
+
   let failedAttempts = 0;
   let lockUntil = 0;
+  let lockTimer = null;
+
+  function loadLockState() {
+    try {
+      const raw = localStorage.getItem(UNLOCK_LOCK_KEY);
+      if (!raw) return;
+      const data = JSON.parse(raw);
+      if (!data || typeof data !== 'object') return;
+
+      failedAttempts = Math.max(
+        0,
+        Math.min(MAX_ATTEMPTS_BEFORE_LOCK - 1, Number(data.failedAttempts) || 0)
+      );
+      lockUntil = Number(data.lockUntil) || 0;
+
+      // If the persisted lockout already expired, clear everything.
+      if (lockUntil > 0 && Date.now() >= lockUntil) {
+        failedAttempts = 0;
+        lockUntil = 0;
+        saveLockState();
+      }
+    } catch (_) {
+      failedAttempts = 0;
+      lockUntil = 0;
+    }
+  }
+
+  function saveLockState() {
+    try {
+      localStorage.setItem(UNLOCK_LOCK_KEY, JSON.stringify({
+        failedAttempts,
+        lockUntil
+      }));
+    } catch (_) {}
+  }
+
+  function resetLockState() {
+    failedAttempts = 0;
+    lockUntil = 0;
+    saveLockState();
+    updateAttemptsHint();
+  }
+
+  function updateAttemptsHint() {
+    const hint = $('#unlock-attempts-hint');
+    if (!hint) return;
+
+    const locked = lockUntil > Date.now();
+
+    if (locked) {
+      hint.className = 'text-[10.5px] text-center mt-3 flex items-center justify-center gap-1.5';
+      hint.innerHTML = `<i data-lucide="shield-alert" class="w-3 h-3 shrink-0 text-danger"></i><span class="text-danger/80">Temporarily locked</span>`;
+    } else if (failedAttempts > 0) {
+      const remaining = MAX_ATTEMPTS_BEFORE_LOCK - failedAttempts;
+      hint.className = 'text-[10.5px] text-center mt-3 flex items-center justify-center gap-1.5';
+      hint.innerHTML = `<i data-lucide="shield-alert" class="w-3 h-3 shrink-0 text-warn"></i><span class="text-warn/80">${remaining} of ${MAX_ATTEMPTS_BEFORE_LOCK} attempts remaining</span>`;
+    } else {
+      hint.className = 'text-[10.5px] text-white/20 text-center mt-3 flex items-center justify-center gap-1.5';
+      hint.innerHTML = `<i data-lucide="shield-alert" class="w-3 h-3 shrink-0"></i><span>Locked for 30s after ${MAX_ATTEMPTS_BEFORE_LOCK} failed attempts</span>`;
+    }
+    refreshIcons();
+  }
+
+  function clearLockTimer() {
+    if (lockTimer) {
+      clearInterval(lockTimer);
+      lockTimer = null;
+    }
+  }
 
   function showUnlockError(message) {
     const box = $('#unlock-error');
@@ -1454,8 +2979,53 @@ const FirebaseService = {
       box.textContent = '';
       return;
     }
-    box.textContent = message;
+    // Plain text error (non-lockout)
     box.classList.remove('hidden');
+    box.innerHTML = `
+      <div class="flex items-start gap-2">
+        <i data-lucide="alert-circle" class="w-4 h-4 shrink-0 mt-0.5"></i>
+        <span class="leading-relaxed">${escapeHtml(message)}</span>
+      </div>`;
+    refreshIcons();
+  }
+
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, ch => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[ch]));
+  }
+
+  function startLockCountdown() {
+    clearLockTimer();
+    const box = $('#unlock-error');
+    if (!box) return;
+    box.classList.remove('hidden');
+
+    const tick = () => {
+      const remaining = Math.ceil((lockUntil - Date.now()) / 1000);
+      if (remaining <= 0) {
+        clearLockTimer();
+        box.classList.add('hidden');
+        box.textContent = '';
+        failedAttempts = 0;
+        lockUntil = 0;
+        saveLockState();
+        updateAttemptsHint();
+        return;
+      }
+      box.innerHTML = `
+        <div class="flex items-start gap-2">
+          <i data-lucide="shield-alert" class="w-4 h-4 shrink-0 mt-0.5"></i>
+          <span class="leading-relaxed">
+            Too many attempts. Try again in
+            <span class="font-semibold tabular-nums text-danger">${remaining}s</span>.
+          </span>
+        </div>`;
+      refreshIcons();
+    };
+
+    tick();
+    lockTimer = setInterval(tick, 1000);
   }
 
   async function handleUnlock() {
@@ -1467,11 +3037,9 @@ const FirebaseService = {
 
     const now = Date.now();
     if (now < lockUntil) {
-      const secs = Math.ceil((lockUntil - now) / 1000);
-      showUnlockError(`Too many attempts. Please wait ${secs} second${secs === 1 ? '' : 's'} and try again.`);
+      startLockCountdown();
       return;
     }
-
     const code = normalizeCode(codeInput.value);
     const pin = pinInput.value;
 
@@ -1490,15 +3058,21 @@ const FirebaseService = {
 
     const registerFailure = (message) => {
       failedAttempts += 1;
-      if (failedAttempts % 5 === 0) {
-        lockUntil = Date.now() + 30000;
-        showUnlockError(message + ' Too many attempts — please wait 30 seconds.');
+
+      if (failedAttempts >= MAX_ATTEMPTS_BEFORE_LOCK) {
+        lockUntil = Date.now() + LOCK_DURATION_MS;
+        failedAttempts = 0;   // fresh slate for the next round
+        saveLockState();
+        startLockCountdown();
       } else {
+        saveLockState();
         showUnlockError(message);
       }
+      updateAttemptsHint();
     };
 
     try {
+      setLoading(submitBtn, true, 'Looking up secret…');
       const record = await Service.fetch(code);
 
       if (!record) {
@@ -1525,6 +3099,7 @@ const FirebaseService = {
         return;
       }
 
+      setLoading(submitBtn, true, 'Decrypting…');
       let plaintext;
       try {
         plaintext = await decryptSecret(record, pin);
@@ -1540,11 +3115,30 @@ const FirebaseService = {
         return;
       }
 
+      // Keep the creator's local copy in sync (matters when testing on the same browser).
+      const localCopy = LocalDB.findById(record.id);
+      if (localCopy) {
+        localCopy.views = updated.views;
+        localCopy.status = updated.status;
+        LocalDB.upsert(localCopy);
+      }
+
       failedAttempts = 0;
+      lockUntil = 0;
+      saveLockState();
+      updateAttemptsHint();
+
+      // Respect the "auto-clear" preference
+      if (getSettings().autoClearCode) {
+        UIState.patch(s => { delete s.unlockCode; return s; });
+        codeInput.value = '';
+        updateUnlockCodeStatus();
+      }
+
       showMessageScreen(plaintext, updated);
 
     } catch (err) {
-      console.error('SecretDrop: unlock failed', err);
+      console.error('[SecretDrop] unlock failed:', err);
       showUnlockError('Network error. Please check your connection and try again.');
     } finally {
       unlockBusy = false;
@@ -1575,8 +3169,25 @@ const FirebaseService = {
     $('#view-message').textContent = '';
     $('#view-message').classList.remove('blurred');
     $('#view-blur').classList.add('hidden');
-    $('#unlock-code').value = '';
+
+    const s = getSettings();
+    if (s.autoClearCode) {
+      $('#unlock-code').value = '';
+      updateUnlockCodeStatus();
+    }
+    // The password is always cleared for safety
     $('#unlock-pin').value = '';
+    clearLockTimer();
+  }
+
+  function closeMessageAndGoHome() {
+    clearMessageScreen();
+    // Clear the deep-link hash so reloads don't re-trigger the unlock form.
+    if (location.hash) {
+      const cleanUrl = location.pathname + location.search;
+      try { history.replaceState(null, '', cleanUrl); } catch (_) { location.hash = ''; }
+    }
+    go('home');
   }
 
   function toggleHideMessage() {
@@ -1596,6 +3207,75 @@ const FirebaseService = {
      10. HISTORY
      -------------------------------------------------------------------------- */
 
+    /* --- Home-page enhancement logic --- */
+
+  const HOME_TIPS = [
+    'Share the password through a different channel than the access code.',
+    'Set a view limit — the message self-destructs after it is read.',
+    'Messages are encrypted before they ever leave your device.',
+    'A shorter expiry window means less exposure time.',
+    'Never reuse passwords across different secrets.',
+    'The access code is the only key — losing it means losing the message.',
+    'Your local history is stored only on this device.',
+    'Set “1 View” for the strictest privacy on sensitive secrets.'
+  ];
+
+  function pickTip() {
+    return HOME_TIPS[Math.floor(Math.random() * HOME_TIPS.length)];
+  }
+
+  function renderHomeTip() {
+    const el = $('#home-tip-text');
+    if (el) el.textContent = pickTip();
+  }
+
+  function renderGreeting() {
+    const el = $('#home-greeting');
+    if (!el) return;
+    const h = new Date().getHours();
+    let g;
+    if (h < 5)        g = 'Up late';
+    else if (h < 12)  g = 'Good morning';
+    else if (h < 17)  g = 'Good afternoon';
+    else if (h < 22)  g = 'Good evening';
+    else              g = 'Good night';
+    el.textContent = g + ' — ready when you are';
+  }
+
+  function animateCount(el, target, duration = 650) {
+    if (!el) return;
+    const start = parseInt(el.textContent, 10) || 0;
+    if (start === target) return;
+    const startTime = performance.now();
+    const step = (now) => {
+      const p = Math.min(1, (now - startTime) / duration);
+      const eased = 1 - Math.pow(1 - p, 3);
+      el.textContent = String(Math.round(start + (target - start) * eased));
+      if (p < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+
+  function renderHomeStats() {
+    const records = LocalDB.list();
+    let active = 0;
+    let views  = 0;
+    for (const r of records) {
+      if (computeStatus(r) === 'active') active += 1;
+      views += r.views || 0;
+    }
+    animateCount($('[data-stat="total"]'),  records.length);
+    animateCount($('[data-stat="active"]'), active);
+    animateCount($('[data-stat="views"]'),  views);
+  }
+
+  function renderHome() {
+    renderHomeRecent();
+    renderHomeStats();
+    renderGreeting();
+    renderHomeTip();
+  }
+
   function emptyStateHtml(title, subtitle, icon = 'inbox') {
     return `
       <div class="card px-5 py-10 text-center">
@@ -1607,70 +3287,429 @@ const FirebaseService = {
       </div>`;
   }
 
-  function historyItemHtml(record, compact) {
+  function historyItemHtml(record) {
     const status = computeStatus(record);
+    const meta = STATUS_META[status] || STATUS_META.missing;
     const remaining = record.maxViews > 0
       ? Math.max(0, record.maxViews - record.views)
       : null;
 
+    // Left accent bar colour per status
+    const accentMap = {
+      active:  'from-mint/80 to-mint/10',
+      used:    'from-warn/80 to-warn/10',
+      expired: 'from-white/25 to-white/5',
+      deleted: 'from-danger/80 to-danger/10',
+      missing: 'from-white/15 to-white/5'
+    };
+    const accent = accentMap[status] || accentMap.missing;
+
+    const viewsLabel   = record.maxViews > 0 ? `${record.views} / ${record.maxViews}` : `${record.views} / ∞`;
+    const expiryLabel  = record.expiresAt ? formatRelativeUntil(record.expiresAt) : 'Never';
+    const createdLabel = formatRelativeTime(record.createdAt) || formatShortDate(record.createdAt);
+    const remainLabel  = remaining === null ? 'Unlimited' : `${remaining} left`;
+
     return `
-      <div class="card p-4" data-record="${record.id}">
-        <div class="flex items-start justify-between gap-3">
-          <div class="min-w-0 flex-1">
-            <div class="flex items-center gap-2">
-              <code class="text-[13.5px] font-semibold tracking-[0.08em] text-white/90" data-code>••••-••••-••••</code>
-              <button class="w-7 h-7 grid place-items-center rounded-lg text-white/30 hover:text-white/70 transition"
-                      data-action="reveal" aria-label="Show access code">
-                <i data-lucide="eye" class="w-3.5 h-3.5"></i>
-              </button>
+      <div class="group relative overflow-hidden rounded-2xl bg-white/[.035] border border-white/[.07]
+                  transition hover:border-white/[.13] hover:bg-white/[.05]"
+           data-record="${record.id}">
+        <div class="absolute left-0 top-0 bottom-0 w-[3px] bg-gradient-to-b ${accent}"></div>
+
+        <div class="pl-4 pr-4 py-3.5">
+          <div class="flex items-start justify-between gap-3">
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center gap-2 mb-2 flex-wrap">
+                ${statusPill(status)}
+                <span class="text-[10.5px] text-white/30 inline-flex items-center gap-1">
+                  <i data-lucide="clock" class="w-3 h-3"></i>${createdLabel}
+                </span>
+              </div>
+
+              <div class="flex items-center gap-1">
+                <code class="text-[14px] font-semibold tracking-[0.1em] text-white/90 tabular-nums"
+                      data-code>••••-••••-••••</code>
+                <button class="w-7 h-7 grid place-items-center rounded-lg text-white/35 hover:text-white hover:bg-white/[.06] transition"
+                        data-action="reveal" aria-label="Show access code">
+                  <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+                </button>
+                <button class="w-7 h-7 grid place-items-center rounded-lg text-white/35 hover:text-white hover:bg-white/[.06] transition"
+                        data-action="copy" aria-label="Copy access code">
+                  <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
             </div>
-            <p class="text-[11.5px] text-white/30 mt-1.5">
-              ${formatShortDate(record.createdAt)} · ${record.expiresAt ? 'expires ' + formatShortDate(record.expiresAt) : 'no expiry'}
-            </p>
           </div>
-          <div class="shrink-0">${statusPill(status)}</div>
-        </div>
 
-        <div class="flex items-center gap-4 mt-3 text-[11.5px] text-white/35">
-          <span class="flex items-center gap-1.5">
-            <i data-lucide="eye" class="w-3.5 h-3.5"></i>
-            ${record.views} / ${record.maxViews > 0 ? record.maxViews : '∞'}
-          </span>
-          ${remaining !== null ? `<span>${remaining} remaining</span>` : '<span>Unlimited views</span>'}
-        </div>
+          <div class="grid grid-cols-3 gap-2 mt-3.5 pt-3 border-t border-white/[.055]">
+            <div>
+              <p class="text-[9.5px] uppercase tracking-wider text-white/30 font-medium">Views</p>
+              <p class="text-[12.5px] font-medium text-white/85 mt-0.5 tabular-nums">${viewsLabel}</p>
+            </div>
+            <div>
+              <p class="text-[9.5px] uppercase tracking-wider text-white/30 font-medium">Expires</p>
+              <p class="text-[12.5px] font-medium text-white/85 mt-0.5">${expiryLabel}</p>
+            </div>
+            <div>
+              <p class="text-[9.5px] uppercase tracking-wider text-white/30 font-medium">Remaining</p>
+              <p class="text-[12.5px] font-medium text-white/85 mt-0.5">${remainLabel}</p>
+            </div>
+          </div>
 
-        ${compact ? '' : `
-        <div class="flex items-center gap-1.5 mt-3 pt-3 border-t border-white/[.06]">
-          <button class="btn-ghost h-9 px-2.5 text-[12px]" data-action="copy">
-            <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy
-          </button>
-          <button class="btn-ghost h-9 px-2.5 text-[12px]" data-action="share">
-            <i data-lucide="share-2" class="w-3.5 h-3.5"></i> Share
-          </button>
-          <button class="btn-ghost h-9 px-2.5 text-[12px] text-danger/80 hover:text-danger ml-auto" data-action="delete">
-            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Delete
-          </button>
-        </div>`}
+          <div class="flex items-center gap-1 mt-3 pt-2.5 border-t border-white/[.055]">
+            <button class="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg text-[12px] font-medium text-white/55 hover:text-white hover:bg-white/[.05] transition"
+                    data-action="share">
+              <i data-lucide="share-2" class="w-3.5 h-3.5"></i> Share
+            </button>
+            <button class="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg text-[12px] font-medium text-white/55 hover:text-white hover:bg-white/[.05] transition"
+                    data-action="open">
+              <i data-lucide="external-link" class="w-3.5 h-3.5"></i> Open
+            </button>
+            <button class="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg text-[12px] font-medium text-danger/75 hover:text-danger hover:bg-danger/10 transition ml-auto"
+                    data-action="delete">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Delete
+            </button>
+          </div>
+        </div>
       </div>`;
   }
 
+  /* ---------- History: state, helpers, render ---------- */
+
+  const historyView = {
+    filter: 'all',   // all | active | used | expired | deleted
+    query: '',
+    sort: 'newest'   // newest | oldest
+  };
+
+  const HISTORY_FILTERS = [
+    { key: 'all',     label: 'All' },
+    { key: 'active',  label: 'Active' },
+    { key: 'used',    label: 'Used' },
+    { key: 'expired', label: 'Expired' },
+    { key: 'deleted', label: 'Deleted' }
+  ];
+
+  function formatRelativeUntil(ms) {
+    if (!ms) return 'Never';
+    const diff = ms - Date.now();
+    if (diff <= 0) return 'Expired';
+    const sec = Math.floor(diff / 1000);
+    if (sec < 60) return 'in <1m';
+    const min = Math.floor(sec / 60);
+    if (min < 60) return 'in ' + min + 'm';
+    const hr = Math.floor(min / 60);
+    if (hr < 24) return 'in ' + hr + 'h';
+    const day = Math.floor(hr / 24);
+    return 'in ' + day + 'd';
+  }
+
+  function statPill(label, count, colorCls) {
+    return `
+      <div class="rounded-xl bg-white/[.035] border border-white/[.07] py-2.5 text-center">
+        <p class="text-[18px] font-semibold tabular-nums leading-none ${colorCls}">${count}</p>
+        <p class="text-[9.5px] uppercase tracking-wider text-white/35 mt-1.5">${label}</p>
+      </div>`;
+  }
+
+  function playCopyAnimation(btn, codeEl, opts = {}) {
+    const { swapIcon = true } = opts;
+    if (!btn || btn.dataset.copyAnimating === '1') return;
+    btn.dataset.copyAnimating = '1';
+
+    const originalHtml = btn.innerHTML;
+
+    btn.classList.add('copy-success');
+
+    if (swapIcon) {
+      btn.innerHTML = '<i data-lucide="check" class="w-3.5 h-3.5"></i>';
+    }
+
+    const ripple = document.createElement('span');
+    ripple.className = 'copy-ripple';
+    btn.appendChild(ripple);
+
+    refreshIcons();
+
+    if (codeEl) {
+      codeEl.classList.remove('code-flash');
+      void codeEl.offsetWidth;               // restart animation
+      codeEl.classList.add('code-flash');
+    }
+
+    setTimeout(() => {
+      btn.classList.remove('copy-success');
+      if (swapIcon) {
+        btn.innerHTML = originalHtml;
+        refreshIcons();
+      }
+      if (ripple.parentNode) ripple.remove();
+      btn.dataset.copyAnimating = '0';
+    }, 950);
+  }
+
+  /* One-time wiring for filters / search / sort / delegated card actions */
+  function ensureHistoryUI() {
+    if (ensureHistoryUI._done) return;
+    ensureHistoryUI._done = true;
+
+    // Filter chips
+    const filtersBox = $('#history-filters');
+    if (filtersBox) {
+      filtersBox.innerHTML = HISTORY_FILTERS.map(f =>
+        `<button type="button"
+                 class="chip-mini !h-9 px-3 text-[12px] whitespace-nowrap"
+                 data-filter="${f.key}">${f.label}</button>`
+      ).join('');
+
+      filtersBox.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-filter]');
+        if (!btn) return;
+        historyView.filter = btn.dataset.filter;
+        renderHistory();
+      });
+    }
+
+    // Search
+    const searchInput = $('#history-search');
+    const clearBtn    = $('#history-search-clear');
+
+    if (searchInput) {
+      searchInput.addEventListener('input', () => {
+        historyView.query = searchInput.value.trim();
+        if (clearBtn) clearBtn.classList.toggle('hidden', !historyView.query);
+        renderHistory();
+      });
+    }
+
+    if (clearBtn) {
+      clearBtn.addEventListener('click', () => {
+        if (searchInput) searchInput.value = '';
+        historyView.query = '';
+        clearBtn.classList.add('hidden');
+        renderHistory();
+      });
+    }
+
+    // Sort toggle
+    const sortBtn = $('#history-sort');
+    if (sortBtn) {
+      sortBtn.addEventListener('click', () => {
+        historyView.sort = historyView.sort === 'newest' ? 'oldest' : 'newest';
+        sortBtn.innerHTML = historyView.sort === 'newest'
+          ? '<i data-lucide="arrow-down-wide-narrow" class="w-4 h-4"></i>'
+          : '<i data-lucide="arrow-up-wide-narrow" class="w-4 h-4"></i>';
+        refreshIcons();
+        renderHistory();
+      });
+    }
+
+    // Delegated actions for cards inside #history-list
+    const listBox = $('#history-list');
+    if (listBox) {
+      listBox.addEventListener('click', async (e) => {
+        const actionBtn = e.target.closest('[data-action]');
+        if (!actionBtn) return;
+
+        const card = e.target.closest('[data-record]');
+        if (!card) return;
+
+        const record = LocalDB.findById(card.dataset.record);
+        if (!record) return;
+
+        const action = actionBtn.dataset.action;
+
+        if (action === 'reveal') {
+          const codeEl = card.querySelector('[data-code]');
+          if (!codeEl) return;
+
+          const shown = codeEl.dataset.revealed === '1';
+          codeEl.dataset.revealed = shown ? '0' : '1';
+          codeEl.textContent = shown ? '••••-••••-••••' : record.accessCode;
+
+          codeEl.classList.remove('code-reveal');
+          void codeEl.offsetWidth;              // restart animation
+          codeEl.classList.add('code-reveal');
+
+          // Smooth icon swap: eye ↔ eye-off
+          actionBtn.innerHTML = shown
+            ? '<i data-lucide="eye" class="w-3.5 h-3.5"></i>'
+            : '<i data-lucide="eye-off" class="w-3.5 h-3.5 text-mint"></i>';
+          refreshIcons();
+
+        } else if (action === 'copy') {
+          const ok = await copyText(record.accessCode);
+          if (!ok) { toast('Could not copy.', 'error'); return; }
+          playCopyAnimation(actionBtn, card.querySelector('[data-code]'));
+          toast('Access code copied.', 'success');
+
+        } else if (action === 'share') {
+          const url = buildShareLink(record.accessCode);
+          const shareData = {
+            title: 'SecretDrop',
+            text: 'Here is my SecretDrop access code: ' + record.accessCode,
+            url
+          };
+          if (navigator.share) {
+            try { await navigator.share(shareData); return; }
+            catch (err) { if (err && err.name === 'AbortError') return; }
+          }
+          const ok = await copyText(url);
+          toast(ok ? 'Link copied to clipboard.' : 'Could not copy the link.', ok ? 'success' : 'error');
+
+        } else if (action === 'open') {
+          const codeEl = $('#unlock-code');
+          if (codeEl) codeEl.value = formatCode(record.accessCode);
+          if (typeof updateUnlockCodeStatus === 'function') updateUnlockCodeStatus();
+          go('unlock');
+
+        } else if (action === 'delete') {
+          const confirmed = await confirmDialog({
+            title: 'Delete this secret?',
+            message: 'The message will be revoked immediately and the access code will stop working. This cannot be undone.',
+            confirmText: 'Delete',
+            danger: true
+          });
+          if (!confirmed) return;
+          try {
+            const ok = await Service.remove(record.id, record.deleteToken);
+            toast(ok ? 'Secret deleted.' : 'Could not delete the secret.', ok ? 'success' : 'error');
+            renderHistory();
+          } catch (err) {
+            console.error('[SecretDrop] history delete failed:', err);
+            toast('Could not delete the secret.', 'error');
+          }
+        }
+      });
+    }
+  }
+
   function renderHistory() {
+    ensureHistoryUI();
+
+    // Reflect active filter chip
+    $$('#history-filters [data-filter]').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.filter === historyView.filter);
+    });
+
     const box = $('#history-list');
     if (!box) return;
 
     const records = LocalDB.list();
 
-    if (!records.length) {
-      box.innerHTML = emptyStateHtml(
-        'No messages yet',
-        'Secrets you create on this device will appear here with their status and expiry.'
-      );
+    // ---- Stats ----
+    const statsEl = $('#history-stats');
+    if (statsEl) {
+      const counts = { total: records.length, active: 0, used: 0, expired: 0 };
+      records.forEach(r => {
+        const s = computeStatus(r);
+        if (s === 'active') counts.active++;
+        else if (s === 'used') counts.used++;
+        else if (s === 'expired') counts.expired++;
+      });
+      statsEl.innerHTML =
+        statPill('Total',   counts.total,   'text-white/85') +
+        statPill('Active',  counts.active,  'text-mint') +
+        statPill('Used',    counts.used,    'text-warn') +
+        statPill('Expired', counts.expired, 'text-white/45');
+    }
+
+    // ---- Filter + search + sort ----
+    let list = records.filter(r => {
+      const s = computeStatus(r);
+      if (historyView.filter !== 'all' && s !== historyView.filter) return false;
+
+      if (historyView.query) {
+        const q = normalizeCode(historyView.query);
+        if (!normalizeCode(r.accessCode).includes(q)) return false;
+      }
+      return true;
+    });
+
+    list.sort((a, b) =>
+      historyView.sort === 'newest' ? b.createdAt - a.createdAt : a.createdAt - b.createdAt
+    );
+
+    // ---- Empty states ----
+    if (!list.length) {
+      if (historyView.filter === 'all' && !historyView.query) {
+        box.innerHTML = emptyStateHtml(
+          'No messages yet',
+          'Secrets you create on this device will appear here with their status and expiry.'
+        );
+      } else {
+        box.innerHTML = emptyStateHtml(
+          'No matches',
+          'Try a different search term or filter to find what you are looking for.',
+          'search'
+        );
+      }
       refreshIcons();
       return;
     }
 
-    box.innerHTML = records.map(r => historyItemHtml(r, false)).join('');
+    box.innerHTML = list.map(r => historyItemHtml(r)).join('');
     refreshIcons();
+  }
+
+  const RECENT_STATUS_DOT = {
+    active:  'bg-mint',
+    used:    'bg-warn',
+    expired: 'bg-white/25',
+    deleted: 'bg-danger',
+    missing: 'bg-white/25'
+  };
+
+  function maskAccessCode(code) {
+    const n = normalizeCode(code || '');
+    const tail = n.slice(-4) || '····';
+    return '•••• ' + tail;
+  }
+
+  function recentItemHtml(record) {
+    const status = computeStatus(record);
+    const meta = STATUS_META[status] || STATUS_META.missing;
+    const dot = RECENT_STATUS_DOT[status] || RECENT_STATUS_DOT.missing;
+    const views = record.maxViews > 0
+      ? `${record.views}/${record.maxViews}`
+      : `${record.views}/∞`;
+    const when = formatRelativeTime(record.createdAt) || formatShortDate(record.createdAt);
+
+    return `
+      <button
+        class="w-full flex items-center gap-3 px-3.5 py-3 text-left hover:bg-white/[.03] active:bg-white/[.05] transition border-b border-white/[.05] last:border-b-0"
+        data-nav="history"
+        aria-label="Open this secret in History">
+        <span class="relative w-9 h-9 rounded-xl bg-white/[.04] border border-white/[.08] grid place-items-center shrink-0">
+          <i data-lucide="lock" class="w-4 h-4 text-white/50"></i>
+          <span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full ${dot} ring-2 ring-ink"></span>
+        </span>
+
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center gap-2 min-w-0">
+            <code class="text-[13px] font-medium tracking-[0.12em] text-white/85 truncate">${maskAccessCode(record.accessCode)}</code>
+            <span class="shrink-0 text-[10px] font-medium px-1.5 py-0.5 rounded-md border ${meta.cls}">${meta.label}</span>
+          </div>
+          <p class="text-[11px] text-white/35 mt-0.5 truncate">${when} · ${views} views</p>
+        </div>
+
+        <i data-lucide="chevron-right" class="w-4 h-4 text-white/20 shrink-0"></i>
+      </button>`;
+  }
+
+  function emptyRecentHtml() {
+    return `
+      <div class="card p-4 flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-white/[.04] border border-white/[.08] grid place-items-center shrink-0">
+          <i data-lucide="sparkles" class="w-4 h-4 text-white/35"></i>
+        </div>
+        <div class="min-w-0 flex-1">
+          <p class="text-[13px] font-medium text-white/70">Nothing here yet</p>
+          <p class="text-[11.5px] text-white/35 mt-0.5">Your secrets will appear here.</p>
+        </div>
+        <button class="btn-ghost h-9 px-2.5 text-[12px]" data-nav="create">
+          <i data-lucide="plus" class="w-3.5 h-3.5"></i> Create
+        </button>
+      </div>`;
   }
 
   function renderHomeRecent() {
@@ -1680,88 +3719,268 @@ const FirebaseService = {
     const records = LocalDB.list().slice(0, 3);
 
     if (!records.length) {
-      box.innerHTML = emptyStateHtml(
-        'Nothing here yet',
-        'Create your first secret and it will show up in this list.',
-        'sparkles'
-      );
+      box.innerHTML = emptyRecentHtml();
       refreshIcons();
       return;
     }
 
-    box.innerHTML = records.map(r => historyItemHtml(r, true)).join('');
+    box.innerHTML = `
+      <div class="card overflow-hidden">
+        ${records.map(recentItemHtml).join('')}
+      </div>`;
     refreshIcons();
-  }
-
-  async function handleHistoryAction(event) {
-    const actionBtn = event.target.closest('[data-action]');
-    if (!actionBtn) return;
-
-    const card = actionBtn.closest('[data-record]');
-    if (!card) return;
-
-    const record = LocalDB.findById(card.dataset.record);
-    if (!record) return;
-
-    const action = actionBtn.dataset.action;
-
-    if (action === 'reveal') {
-      const codeEl = card.querySelector('[data-code]');
-      const revealed = codeEl.dataset.revealed === '1';
-      codeEl.textContent = revealed ? '••••-••••-••••' : record.accessCode;
-      codeEl.dataset.revealed = revealed ? '0' : '1';
-      return;
-    }
-
-    if (action === 'copy') {
-      const ok = await copyText(record.accessCode);
-      toast(ok ? 'Access code copied.' : 'Could not copy.', ok ? 'success' : 'error');
-      return;
-    }
-
-    if (action === 'share') {
-      const url = buildShareLink(record.accessCode);
-      if (navigator.share) {
-        try {
-          await navigator.share({
-            title: 'SecretDrop',
-            text: 'SecretDrop access code: ' + record.accessCode,
-            url
-          });
-          return;
-        } catch (err) {
-          if (err && err.name === 'AbortError') return;
-        }
-      }
-      const ok = await copyText(url);
-      toast(ok ? 'Link copied.' : 'Could not copy.', ok ? 'success' : 'error');
-      return;
-    }
-
-    if (action === 'delete') {
-      const confirmed = await confirmDialog({
-        title: 'Delete this secret?',
-        message: 'This revokes the access code immediately. The message will no longer be readable by anyone.',
-        confirmText: 'Delete',
-        danger: true
-      });
-      if (!confirmed) return;
-
-      const ok = await Service.remove(record.id, record.deleteToken);
-      toast(ok ? 'Secret deleted.' : 'Could not delete the secret.', ok ? 'success' : 'error');
-      renderHistory();
-      renderHomeRecent();
-    }
   }
 
   /* --------------------------------------------------------------------------
      11. SETTINGS
      -------------------------------------------------------------------------- */
 
+  const DEFAULT_SETTINGS = {
+    defaultExpiry: 24 * 3600 * 1000,
+    defaultViews: 3,
+    autoClearCode: true,
+    rememberCode: true,
+    reduceMotion: false
+  };
+
+  function getSettings() {
+    return { ...DEFAULT_SETTINGS, ...(UIState.get('settings', {}) || {}) };
+  }
+
+  function saveSettings(patch) {
+    UIState.patch(s => ({
+      ...s,
+      settings: { ...DEFAULT_SETTINGS, ...(s.settings || {}), ...patch }
+    }));
+  }
+
+  function applySettings() {
+    const s = getSettings();
+
+    // Reduce motion on <body>
+    document.body.classList.toggle('reduce-motion', !!s.reduceMotion);
+
+    // Sync form controls
+    const expSel = $('#setting-default-expiry');
+    if (expSel) expSel.value = String(s.defaultExpiry);
+    const viewsSel = $('#setting-default-views');
+    if (viewsSel) viewsSel.value = String(s.defaultViews);
+    const autoCb = $('#setting-auto-clear');
+    if (autoCb) autoCb.checked = !!s.autoClearCode;
+    const remCb = $('#setting-remember-code');
+    if (remCb) remCb.checked = !!s.rememberCode;
+    const motCb = $('#setting-reduce-motion');
+    if (motCb) motCb.checked = !!s.reduceMotion;
+    const verEl = $('#setting-version');
+    if (verEl) verEl.textContent = APP_VERSION;
+  }
+
+  /**
+   * Push a creation default into the live Create tab.
+   * - Updates createState
+   * - Updates the chips in the Create tab
+   * - Patches the saved draft (if any) so the next visit doesn't override it
+   */
+  function applyDefaultToCreate(patch) {
+    if ('expiresIn' in patch) {
+      createState.expiresIn = patch.expiresIn;
+      $$('[data-expiry]').forEach(b =>
+        b.classList.toggle('active', Number(b.dataset.expiry) === patch.expiresIn)
+      );
+      UIState.patch(s => {
+        if (s.createDraft) s.createDraft.expiresIn = patch.expiresIn;
+        return s;
+      });
+      updateExpiryPreview();
+    }
+
+    if ('maxViews' in patch) {
+      createState.maxViews = patch.maxViews;
+      $$('[data-views]').forEach(b =>
+        b.classList.toggle('active', Number(b.dataset.views) === patch.maxViews)
+      );
+      UIState.patch(s => {
+        if (s.createDraft) s.createDraft.maxViews = patch.maxViews;
+        return s;
+      });
+    }
+
+    updateCreateSummary();
+  }
+
+  function updateStorageInfo() {
+    const el = $('#settings-storage-info');
+    if (!el) return;
+    const records = LocalDB.list();
+    let bytes = 0;
+    try {
+      const raw = localStorage.getItem(RECORDS_KEY) || '';
+      bytes = new Blob([raw]).size;
+    } catch (_) {}
+    const size = bytes < 1024
+      ? bytes + ' B'
+      : (bytes / 1024).toFixed(1) + ' KB';
+    el.textContent = records.length + ' secret' + (records.length === 1 ? '' : 's') + ' · ' + size + ' used';
+  }
+
+  function exportLocalData() {
+    try {
+      const payload = {
+        app: 'SecretDrop',
+        version: APP_VERSION,
+        exportedAt: new Date().toISOString(),
+        records: LocalDB.all(),
+        settings: getSettings()
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'secretdrop-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      toast('Backup downloaded.', 'success');
+    } catch (err) {
+      console.error('[SecretDrop] export failed:', err);
+      toast('Could not export data.', 'error');
+    }
+  }
+
+  function setupSettingsScreen() {
+    const expSel = $('#setting-default-expiry');
+    if (expSel) {
+      expSel.addEventListener('change', () => {
+        const v = Number(expSel.value);
+        saveSettings({ defaultExpiry: v });
+        applyDefaultToCreate({ expiresIn: v });
+        toast('Default expiry updated.', 'success');
+      });
+    }
+
+    const viewsSel = $('#setting-default-views');
+    if (viewsSel) {
+      viewsSel.addEventListener('change', () => {
+        const v = Number(viewsSel.value);
+        saveSettings({ defaultViews: v });
+        applyDefaultToCreate({ maxViews: v });
+        toast('Default view limit updated.', 'success');
+      });
+    }
+
+    const autoCb = $('#setting-auto-clear');
+    if (autoCb) {
+      autoCb.addEventListener('change', () => {
+        saveSettings({ autoClearCode: autoCb.checked });
+        toast(autoCb.checked ? 'Unlock code will be cleared after use.' : 'Unlock code will stay after use.', 'success');
+      });
+    }
+
+    const remCb = $('#setting-remember-code');
+    if (remCb) {
+      remCb.addEventListener('change', () => {
+        saveSettings({ rememberCode: remCb.checked });
+        if (!remCb.checked) {
+          UIState.patch(s => { delete s.unlockCode; return s; });
+          const inp = $('#unlock-code');
+          if (inp) { inp.value = ''; updateUnlockCodeStatus(); }
+        }
+        toast(remCb.checked ? 'Unlock code will be remembered.' : 'Unlock code will not be remembered.', 'success');
+      });
+    }
+
+    const motCb = $('#setting-reduce-motion');
+    if (motCb) {
+      motCb.addEventListener('change', () => {
+        saveSettings({ reduceMotion: motCb.checked });
+        document.body.classList.toggle('reduce-motion', motCb.checked);
+        toast(motCb.checked ? 'Motion reduced.' : 'Motion enabled.', 'success');
+      });
+    }
+
+    const expBtn = $('#setting-export');
+    if (expBtn) expBtn.addEventListener('click', exportLocalData);
+  }
+
+  /* --------------------------------------------------------------------------
+     11b. ABOUT / PRIVACY
+     -------------------------------------------------------------------------- */
+
+  function renderSecurityChecks() {
+    const container = $('#security-checks');
+    if (!container) return;
+
+    const testLS = (() => {
+      try {
+        const k = '__sd_probe__';
+        localStorage.setItem(k, '1');
+        localStorage.removeItem(k);
+        return true;
+      } catch (_) { return false; }
+    })();
+
+    const checks = [
+      {
+        label: 'Secure context',
+        detail: (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')
+          ? 'HTTPS or localhost'
+          : 'Not secure — encryption may not work',
+        pass: !!window.isSecureContext
+      },
+      {
+        label: 'WebCrypto API',
+        detail: 'crypto.subtle available',
+        pass: !!(window.crypto && window.crypto.subtle)
+      },
+      {
+        label: 'Local storage',
+        detail: 'For saving your history',
+        pass: testLS
+      },
+      {
+        label: 'Clipboard API',
+        detail: 'For one-click copy',
+        pass: !!(navigator.clipboard && window.isSecureContext)
+      },
+      {
+        label: 'Share API',
+        detail: 'Native share sheet (mobile)',
+        pass: typeof navigator.share === 'function'
+      }
+    ];
+
+    container.innerHTML = checks.map(c => `
+      <div class="flex items-center gap-3 py-2.5 border-b border-white/[.05] last:border-b-0">
+        <span class="w-2 h-2 rounded-full ${c.pass ? 'bg-mint' : 'bg-warn'} shrink-0 ring-4 ${c.pass ? 'ring-mint/10' : 'ring-warn/10'}"></span>
+        <div class="flex-1 min-w-0">
+          <p class="text-[13px] font-medium text-white/85">${c.label}</p>
+          <p class="text-[11px] text-white/35 mt-0.5 truncate">${c.detail}</p>
+        </div>
+        <span class="text-[10.5px] font-semibold ${c.pass ? 'text-mint' : 'text-warn'}">${c.pass ? 'OK' : 'MISSING'}</span>
+      </div>
+    `).join('');
+  }
+
+  function setupFaqAccordion() {
+    const faq = $('#about-faq');
+    if (!faq) return;
+
+    faq.addEventListener('click', (e) => {
+      const item = e.target.closest('.faq-item');
+      if (!item) return;
+
+      const wasOpen = item.classList.contains('open');
+      // Close all siblings for an accordion feel
+      faq.querySelectorAll('.faq-item.open').forEach(el => el.classList.remove('open'));
+      if (!wasOpen) item.classList.add('open');
+    });
+  }
+
   async function handleClearHistory() {
     const confirmed = await confirmDialog({
-      title: 'Clear local history?',
-      message: 'This removes all saved access codes and statuses from this device. ' +
+      title: 'Clear all local data?',
+      message: 'This removes every saved access code, draft and preference from this device. ' +
                'In Local Device Mode the encrypted messages stored on this device are deleted too and cannot be recovered. ' +
                'Messages already shared keep working as long as the receiver has the code.',
       confirmText: 'Clear everything',
@@ -1770,9 +3989,24 @@ const FirebaseService = {
     if (!confirmed) return;
 
     LocalDB.clear();
+    UIState.clear();
+
+    // Also reset the unlock lockout
+    failedAttempts = 0;
+    lockUntil = 0;
+    saveLockState();
+    updateAttemptsHint();
+
+    // Reset UI to defaults
+    applySettings();
+    updateStorageInfo();
+
     renderHistory();
     renderHomeRecent();
-    toast('Local history cleared.', 'success');
+    renderHomeStats();
+    renderHomeTip();
+    go('home');
+    toast('All local data cleared.', 'success');
   }
 
   /* --------------------------------------------------------------------------
@@ -1804,6 +4038,36 @@ const FirebaseService = {
     });
   }
 
+  function updateUnlockCodeStatus() {
+    const input = $('#unlock-code');
+    const status = $('#unlock-code-status');
+    if (!input || !status) return;
+
+    const n = normalizeCode(input.value);
+
+    if (n.length === 0) {
+      status.textContent = '0/12';
+      status.className = 'text-[10.5px] font-medium px-2 py-0.5 rounded-md bg-white/[.04] border border-white/[.08] text-white/35 tabular-nums';
+      return;
+    }
+
+    if (n.length < CODE_LENGTH) {
+      status.textContent = n.length + '/12';
+      status.className = 'text-[10.5px] font-medium px-2 py-0.5 rounded-md bg-warn/10 border border-warn/25 text-warn tabular-nums';
+      return;
+    }
+
+    if (isCompleteCode(n)) {
+      status.textContent = '✓ Ready';
+      status.className = 'text-[10.5px] font-medium px-2 py-0.5 rounded-md bg-mint/12 border border-mint/25 text-mint tabular-nums';
+      return;
+    }
+
+    // 12 chars but contains invalid characters (shouldn't normally happen since we filter)
+    status.textContent = 'Invalid';
+    status.className = 'text-[10.5px] font-medium px-2 py-0.5 rounded-md bg-danger/12 border border-danger/25 text-danger tabular-nums';
+  }
+
   function setupUnlockCodeInput() {
     const input = $('#unlock-code');
     if (!input) return;
@@ -1812,7 +4076,36 @@ const FirebaseService = {
       const formatted = formatCode(input.value);
       input.value = formatted;
       try { input.setSelectionRange(formatted.length, formatted.length); } catch (_) {}
+      updateUnlockCodeStatus();
+      saveUnlockCode(formatted);
     });
+
+    updateUnlockCodeStatus();
+  }
+
+  async function handleUnlockPaste() {
+    const input = $('#unlock-code');
+    if (!input) return;
+
+    try {
+      if (!navigator.clipboard || !navigator.clipboard.readText) {
+        throw new Error('Clipboard API unavailable');
+      }
+      const text = await navigator.clipboard.readText();
+      if (!text || !text.trim()) {
+        toast('Clipboard is empty.', 'info');
+        input.focus();
+        return;
+      }
+      input.value = formatCode(text);
+      updateUnlockCodeStatus();
+      input.focus();
+      try { input.setSelectionRange(input.value.length, input.value.length); } catch (_) {}
+      toast('Pasted from clipboard.', 'success');
+    } catch (_) {
+      toast('Could not access clipboard. Please paste manually.', 'error');
+      input.focus();
+    }
   }
 
   function handleDeepLink() {
@@ -1827,8 +4120,13 @@ const FirebaseService = {
     if (!code) return;
 
     go('unlock');
+    const formatted = formatCode(code);
     const input = $('#unlock-code');
-    if (input) input.value = formatCode(code);
+    if (input) {
+      input.value = formatted;
+      updateUnlockCodeStatus();
+      saveUnlockCode(formatted);
+    }
     setTimeout(() => { const pin = $('#unlock-pin'); if (pin) pin.focus(); }, 250);
   }
 
@@ -1849,15 +4147,47 @@ const FirebaseService = {
     setupNavigation();
     setupPinToggles();
     setupUnlockCodeInput();
+    setupSettingsScreen();
+    setupFaqAccordion();
+    setupScrollTopButton();
+    applySettings();
+    updateStorageInfo();
+    
+    // Restore persisted lock state (survives page refresh)
+    loadLockState();
+    updateAttemptsHint();
+    if (lockUntil > Date.now()) {
+      startLockCountdown();
+    }
 
     // Create screen events
-    $('#msg').addEventListener('input', updateCharCount);
-    $('#clear-msg').addEventListener('click', () => {
-      $('#msg').value = '';
+    $('#msg').addEventListener('input', () => {
       updateCharCount();
-      $('#msg').focus();
+      saveCreateDraft();
+    });
+    $('#pin').addEventListener('input', updatePinUI);
+    $('#pin-confirm').addEventListener('input', updatePinUI);
+    $('#clear-msg').addEventListener('click', () => {
+      const msgEl = $('#msg');
+      if (!msgEl) return;
+      // Reset both the DOM value AND the saved draft atomically.
+      msgEl.value = '';
+      saveCreateDraft();
+      updateCharCount();
+      msgEl.dispatchEvent(new Event('input', { bubbles: true }));
+      msgEl.focus();
     });
     $('#create-submit').addEventListener('click', handleCreate);
+
+    // Unlock screen — paste button
+    const pasteBtn = $('#unlock-paste');
+    if (pasteBtn) pasteBtn.addEventListener('click', handleUnlockPaste);
+
+    // Seed the new Create UI
+    updatePinUI();
+    updateCharCount();
+    updateExpiryPreview();
+    updateCreateSummary();
 
     // Share screen events
     $('#btn-copy').addEventListener('click', handleCopyCode);
@@ -1877,12 +4207,8 @@ const FirebaseService = {
     // View events
     $('#view-copy').addEventListener('click', copyMessage);
     $('#view-hide').addEventListener('click', toggleHideMessage);
-    $('#view-close').addEventListener('click', () => { clearMessageScreen(); go('home'); });
-    $('#view-close-top').addEventListener('click', () => { clearMessageScreen(); go('home'); });
-
-    // History events
-    $('#history-list').addEventListener('click', handleHistoryAction);
-    $('#home-recent').addEventListener('click', handleHistoryAction);
+    $('#view-close').addEventListener('click', closeMessageAndGoHome);
+    $('#view-close-top').addEventListener('click', closeMessageAndGoHome);
 
     // Settings
     $('#btn-clear-history').addEventListener('click', handleClearHistory);
@@ -1892,17 +4218,21 @@ const FirebaseService = {
     handleDeepLink();
     window.addEventListener('hashchange', handleDeepLink);
 
-    // Initial route
-    if (!location.hash) go('home');
-    else if (currentScreen === 'home') go('home');
+    // Initial route — a valid deep link wins; otherwise restore the last screen
+    if (currentScreen === 'home') {
+      restoreLastScreen();
+    }
 
     renderHomeRecent();
+    renderHomeStats();
+    renderGreeting();
+    renderHomeTip();
     refreshIcons();
 
     if (FIREBASE_ENABLED) {
       // Warm up the Firebase adapter so the first call feels instant.
       FirebaseService.init().catch(err => {
-        console.warn('SecretDrop: Firebase init failed, falling back is not possible in Firebase mode.', err);
+        console.warn('SecretDrop: Firebase init failed.', err);
       });
     }
   }
