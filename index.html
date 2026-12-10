@@ -1,0 +1,1918 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#08080B" />
+<title>SecretDrop — Send something secret</title>
+<meta name="description" content="Create encrypted, self-destructing secret messages. No account required." />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237C5CFF' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='11' width='18' height='11' rx='2'/%3E%3Cpath d='M7 11V7a5 5 0 0 1 10 0v4'/%3E%3C/svg%3E" />
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          ink: '#08080B',
+          surface: '#0E0E13',
+          surface2: '#15151C',
+          accent: { DEFAULT: '#7C5CFF', soft: '#A996FF' },
+          mint: '#3DDC97',
+          danger: '#FF5C7A',
+          warn: '#FFB84D'
+        },
+        fontFamily: { sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'] }
+      }
+    }
+  };
+</script>
+
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+<style type="text/tailwindcss">
+  @layer components {
+    .screen { display: none; }
+    .screen.active { display: block; animation: screenIn .32s cubic-bezier(.2,.8,.2,1) both; }
+
+    .btn-primary { @apply inline-flex items-center justify-center gap-2 h-12 px-5 rounded-2xl text-[15px] font-medium select-none transition-all duration-200 active:scale-[.975] disabled:opacity-45 disabled:pointer-events-none bg-accent text-white shadow-[0_10px_30px_-12px_rgba(124,92,255,.85)] hover:brightness-110; }
+    .btn-secondary { @apply inline-flex items-center justify-center gap-2 h-12 px-5 rounded-2xl text-[15px] font-medium select-none transition-all duration-200 active:scale-[.975] disabled:opacity-45 disabled:pointer-events-none bg-white/[.06] text-white border border-white/10 hover:bg-white/[.09]; }
+    .btn-ghost { @apply inline-flex items-center justify-center gap-2 h-11 px-4 rounded-xl text-sm font-medium select-none transition-all duration-200 active:scale-[.975] disabled:opacity-45 disabled:pointer-events-none text-white/60 hover:text-white hover:bg-white/5; }
+    .btn-danger { @apply inline-flex items-center justify-center gap-2 h-12 px-5 rounded-2xl text-[15px] font-medium select-none transition-all duration-200 active:scale-[.975] disabled:opacity-45 disabled:pointer-events-none bg-danger/10 text-danger border border-danger/25 hover:bg-danger/15; }
+
+    .card { @apply rounded-3xl bg-white/[.035] border border-white/[.07]; }
+
+    .field { @apply w-full h-12 px-4 rounded-2xl bg-white/[.04] border border-white/10 text-[15px] text-white placeholder:text-white/25 outline-none transition focus:border-accent/60 focus:bg-white/[.06] focus:ring-4 focus:ring-accent/10; }
+    .field-area { @apply w-full p-4 rounded-2xl bg-white/[.04] border border-white/10 text-[15px] leading-relaxed text-white placeholder:text-white/25 outline-none transition resize-none focus:border-accent/60 focus:bg-white/[.06] focus:ring-4 focus:ring-accent/10; }
+
+    .chip { @apply h-11 rounded-xl border border-white/10 bg-white/[.03] text-[13px] font-medium text-white/55 transition active:scale-[.97] hover:border-white/20 hover:text-white/80; }
+    .chip.active { @apply border-accent/60 bg-accent/15 text-white; }
+
+    .icon-btn { @apply grid place-items-center w-10 h-10 rounded-xl bg-white/[.05] border border-white/10 text-white/60 transition active:scale-95 hover:text-white; }
+
+    .nav-btn { @apply flex flex-col items-center justify-center gap-1 py-2.5 text-[10.5px] font-medium text-white/35 transition-colors; }
+    .nav-btn.active { @apply text-accent-soft; }
+    .nav-btn svg { width: 22px; height: 22px; }
+
+    .side-btn { @apply flex items-center gap-3 w-full h-11 px-3 rounded-xl text-sm font-medium text-white/45 transition hover:bg-white/5 hover:text-white; }
+    .side-btn.active { @apply bg-white/[.06] text-white; }
+    .side-btn svg { width: 18px; height: 18px; }
+  }
+
+  @keyframes screenIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: none; }
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes toastIn { from { opacity: 0; transform: translateY(-12px) scale(.96); } to { opacity: 1; transform: none; } }
+  @keyframes toastOut { to { opacity: 0; transform: translateY(-10px) scale(.96); } }
+  @keyframes popIn { 0% { transform: scale(.6); opacity: 0 } 60% { transform: scale(1.06); opacity: 1 } 100% { transform: scale(1) } }
+  @keyframes qrIn { from { opacity: 0; transform: scale(.9); } to { opacity: 1; transform: none; } }
+
+  .spinner { width: 18px; height: 18px; border-radius: 9999px; border: 2px solid rgba(255,255,255,.25); border-top-color: #fff; animation: spin .7s linear infinite; }
+  .toast { animation: toastIn .25s cubic-bezier(.2,.8,.2,1) both; }
+  .toast.out { animation: toastOut .25s ease forwards; }
+  .success-ring { animation: popIn .45s cubic-bezier(.2,.8,.2,1) both; }
+  .qr-wrap { animation: qrIn .4s cubic-bezier(.2,.8,.2,1) both; }
+
+  #modal.hidden { display: none; }
+  .modal-panel { animation: popIn .28s cubic-bezier(.2,.8,.2,1) both; }
+
+  .blurred { filter: blur(14px); user-select: none; pointer-events: none; }
+
+  input[type="password"]::-ms-reveal { display: none; }
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-thumb { background: rgba(255,255,255,.09); border-radius: 99px; }
+</style>
+</head>
+
+<body class="bg-ink text-white font-sans antialiased selection:bg-accent/30 min-h-[100dvh]">
+
+<!-- ambient glow -->
+<div class="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
+  <div class="absolute -top-48 -left-32 w-[440px] h-[440px] rounded-full bg-accent/[.10] blur-[130px]"></div>
+  <div class="absolute -bottom-48 -right-32 w-[440px] h-[440px] rounded-full bg-[#2A6BFF]/[.08] blur-[130px]"></div>
+</div>
+
+<div class="min-h-[100dvh] md:flex">
+
+  <!-- ===================== DESKTOP SIDEBAR ===================== -->
+  <aside class="hidden md:flex md:flex-col md:w-64 md:shrink-0 md:h-[100dvh] md:sticky md:top-0 border-r border-white/[.06] px-4 py-6">
+    <div class="flex items-center gap-3 px-2 mb-9">
+      <div class="w-10 h-10 rounded-2xl bg-accent/15 border border-accent/25 grid place-items-center">
+        <i data-lucide="lock" class="w-[18px] h-[18px] text-accent-soft"></i>
+      </div>
+      <div class="min-w-0">
+        <p class="text-[15px] font-semibold leading-tight">SecretDrop</p>
+        <p class="text-[11px] text-white/35 truncate">Encrypted &amp; anonymous</p>
+      </div>
+    </div>
+
+    <nav class="space-y-1">
+      <button class="side-btn" data-nav="home"><i data-lucide="house"></i><span>Home</span></button>
+      <button class="side-btn" data-nav="create"><i data-lucide="plus-circle"></i><span>Create</span></button>
+      <button class="side-btn" data-nav="unlock"><i data-lucide="key-round"></i><span>Unlock</span></button>
+      <button class="side-btn" data-nav="history"><i data-lucide="history"></i><span>History</span></button>
+    </nav>
+
+    <div class="mt-auto space-y-1">
+      <button class="side-btn" data-nav="settings"><i data-lucide="settings-2"></i><span>Settings</span></button>
+      <button class="side-btn" data-nav="about"><i data-lucide="shield-check"></i><span>Privacy &amp; About</span></button>
+      <p class="text-[10.5px] text-white/20 px-3 pt-4">v<span id="ver-side">1.0.0</span> · No account needed</p>
+    </div>
+  </aside>
+
+  <!-- ===================== MAIN ===================== -->
+  <main class="flex-1 min-w-0">
+    <div class="mx-auto w-full max-w-lg md:max-w-2xl px-5 pt-[max(1.25rem,env(safe-area-inset-top))] pb-28 md:pb-14">
+
+      <!-- ===================== HOME ===================== -->
+      <section class="screen" data-screen="home">
+        <header class="flex items-center justify-between mb-8 md:hidden">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-2xl bg-accent/15 border border-accent/25 grid place-items-center">
+              <i data-lucide="lock" class="w-[18px] h-[18px] text-accent-soft"></i>
+            </div>
+            <div>
+              <h1 class="text-[16px] font-semibold leading-tight tracking-tight">SecretDrop</h1>
+              <p class="text-[11px] text-white/35 -mt-0.5">Encrypted · Anonymous</p>
+            </div>
+          </div>
+          <button class="icon-btn" data-nav="settings" aria-label="Settings">
+            <i data-lucide="settings-2" class="w-[18px] h-[18px]"></i>
+          </button>
+        </header>
+
+        <div class="pt-2 md:pt-6">
+          <h2 class="text-[30px] sm:text-[34px] leading-[1.12] font-semibold tracking-[-0.02em]">
+            Send something<br class="hidden sm:block" /> secret.
+          </h2>
+          <p class="text-[15px] text-white/45 mt-3 max-w-sm leading-relaxed">
+            Create encrypted messages and share them securely. No account, no email, no trace.
+          </p>
+
+          <div class="mt-7 space-y-3">
+            <button class="btn-primary w-full" data-nav="create">
+              <i data-lucide="lock" class="w-[18px] h-[18px]"></i>
+              Create Secret Message
+            </button>
+            <button class="btn-secondary w-full" data-nav="unlock">
+              <i data-lucide="key-round" class="w-[18px] h-[18px]"></i>
+              Unlock a Message
+            </button>
+          </div>
+        </div>
+
+        <!-- quick actions -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-8">
+          <button class="card p-5 text-left transition active:scale-[.985] hover:border-white/15" data-nav="create">
+            <div class="w-11 h-11 rounded-2xl bg-accent/12 border border-accent/20 grid place-items-center mb-4">
+              <i data-lucide="lock" class="w-5 h-5 text-accent-soft"></i>
+            </div>
+            <p class="text-[15px] font-semibold">Create Secret</p>
+            <p class="text-[13px] text-white/40 mt-1 leading-relaxed">Write and protect a private message.</p>
+          </button>
+
+          <button class="card p-5 text-left transition active:scale-[.985] hover:border-white/15" data-nav="unlock">
+            <div class="w-11 h-11 rounded-2xl bg-mint/10 border border-mint/20 grid place-items-center mb-4">
+              <i data-lucide="key-round" class="w-5 h-5 text-mint"></i>
+            </div>
+            <p class="text-[15px] font-semibold">Unlock Message</p>
+            <p class="text-[13px] text-white/40 mt-1 leading-relaxed">Enter a secret code to read a message.</p>
+          </button>
+        </div>
+
+        <!-- recent -->
+        <div class="mt-9">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-[13px] font-medium text-white/45 uppercase tracking-wider">Recent activity</h3>
+            <button class="text-[12.5px] font-medium text-accent-soft px-2 py-1 rounded-lg hover:bg-accent/10 transition" data-nav="history">View all</button>
+          </div>
+          <div id="home-recent"></div>
+        </div>
+      </section>
+
+      <!-- ===================== CREATE ===================== -->
+      <section class="screen" data-screen="create">
+        <header class="flex items-center gap-3 mb-7">
+          <button class="icon-btn md:hidden" data-nav="home" aria-label="Back">
+            <i data-lucide="arrow-left" class="w-[18px] h-[18px]"></i>
+          </button>
+          <div>
+            <h2 class="text-[22px] font-semibold tracking-tight">Create a Secret</h2>
+            <p class="text-[13px] text-white/40 mt-0.5">Encrypted in your browser before it leaves this device.</p>
+          </div>
+        </header>
+
+        <!-- message -->
+        <div class="card p-5">
+          <div class="flex items-center justify-between mb-3">
+            <label for="msg" class="text-[13px] font-semibold text-white/70 uppercase tracking-wider">Your message</label>
+            <button id="clear-msg" class="btn-ghost h-8 px-2.5 text-[12px]">
+              <i data-lucide="eraser" class="w-3.5 h-3.5"></i> Clear
+            </button>
+          </div>
+          <textarea id="msg" class="field-area h-40" maxlength="5000" placeholder="Write your secret message here..."></textarea>
+          <div class="flex items-center justify-between mt-2.5">
+            <p class="text-[11.5px] text-white/25">Never stored in plain text</p>
+            <p class="text-[11.5px] text-white/30 tabular-nums"><span id="char-count">0</span> / 5,000</p>
+          </div>
+        </div>
+
+        <!-- pin -->
+        <div class="card p-5 mt-4">
+          <h3 class="text-[13px] font-semibold text-white/70 uppercase tracking-wider mb-4">Protect your message</h3>
+
+          <div class="space-y-3">
+            <div class="relative">
+              <input id="pin" type="password" class="field pr-12" placeholder="Enter password (min. 6 characters)"
+                     autocomplete="new-password" maxlength="64" />
+              <button type="button" class="absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 grid place-items-center rounded-lg text-white/40 hover:text-white transition" data-toggle-pin="pin" aria-label="Show password">
+                <i data-lucide="eye" class="w-[17px] h-[17px]"></i>
+              </button>
+            </div>
+
+            <div class="relative">
+              <input id="pin-confirm" type="password" class="field pr-12" placeholder="Confirm password"
+                     autocomplete="new-password" maxlength="64" />
+              <button type="button" class="absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 grid place-items-center rounded-lg text-white/40 hover:text-white transition" data-toggle-pin="pin-confirm" aria-label="Show password">
+                <i data-lucide="eye" class="w-[17px] h-[17px]"></i>
+              </button>
+            </div>
+          </div>
+
+          <p id="pin-hint" class="text-[12px] text-white/30 mt-3 leading-relaxed">
+            Use 6–64 characters. Letters, numbers and symbols are all allowed. The password never leaves your device.
+          </p>
+        </div>
+
+        <!-- expiry -->
+        <div class="card p-5 mt-4">
+          <h3 class="text-[13px] font-semibold text-white/70 uppercase tracking-wider mb-4">Message expiration</h3>
+          <div id="expiry-options" class="grid grid-cols-3 gap-2"></div>
+        </div>
+
+        <!-- views -->
+        <div class="card p-5 mt-4">
+          <h3 class="text-[13px] font-semibold text-white/70 uppercase tracking-wider mb-1">Who can view?</h3>
+          <p class="text-[12px] text-white/30 mb-4 leading-relaxed">
+            The message becomes unavailable after the selected number of successful views.
+          </p>
+          <div id="view-options" class="grid grid-cols-3 gap-2"></div>
+        </div>
+
+        <div id="create-error" class="hidden mt-4 rounded-2xl border border-danger/25 bg-danger/10 px-4 py-3 text-[13px] text-danger"></div>
+
+        <button id="create-submit" class="btn-primary w-full mt-5">
+          <i data-lucide="sparkles" class="w-[18px] h-[18px]"></i>
+          Generate Secret Code
+        </button>
+
+        <p class="text-[11.5px] text-white/20 text-center mt-4 leading-relaxed px-4">
+          Encryption happens on this device with AES-256-GCM. We cannot read your message — and neither can anyone else without the password.
+        </p>
+      </section>
+
+      <!-- ===================== SHARE ===================== -->
+      <section class="screen" data-screen="share">
+        <div class="text-center pt-2">
+          <div class="success-ring w-16 h-16 mx-auto rounded-full bg-mint/12 border border-mint/25 grid place-items-center">
+            <i data-lucide="check" class="w-7 h-7 text-mint"></i>
+          </div>
+          <h2 class="text-[24px] font-semibold tracking-tight mt-5">Your secret is ready!</h2>
+          <p class="text-[14px] text-white/40 mt-2 max-w-xs mx-auto leading-relaxed">
+            Share the access code with someone you trust. They'll also need the password.
+          </p>
+        </div>
+
+        <!-- code card -->
+        <div class="card p-5 mt-7">
+          <p class="text-[11.5px] font-semibold text-white/35 uppercase tracking-wider text-center mb-3">Access code</p>
+          <div class="rounded-2xl bg-black/40 border border-white/10 px-4 py-4 text-center">
+            <p id="share-code" class="text-[20px] sm:text-[23px] font-semibold tracking-[0.14em] tabular-nums break-all">————</p>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5 mt-3">
+            <button id="btn-copy" class="btn-secondary h-11 text-[14px]">
+              <i data-lucide="copy" class="w-4 h-4"></i> Copy code
+            </button>
+            <button id="btn-share" class="btn-secondary h-11 text-[14px]">
+              <i data-lucide="share-2" class="w-4 h-4"></i> Share link
+            </button>
+          </div>
+
+          <div class="mt-6 flex flex-col items-center">
+            <div id="qr-container" class="qr-wrap p-3 bg-white rounded-2xl"></div>
+            <p class="text-[11.5px] text-white/25 mt-3 text-center">Scan to open the unlock page</p>
+            <button id="btn-download-qr" class="btn-ghost mt-1 text-[12.5px]">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i> Download QR
+            </button>
+          </div>
+        </div>
+
+        <!-- details -->
+        <div class="card p-5 mt-4">
+          <h3 class="text-[13px] font-semibold text-white/70 uppercase tracking-wider mb-4">Details</h3>
+          <div class="space-y-3 text-[13.5px]">
+            <div class="flex items-center justify-between gap-3">
+              <span class="text-white/40">Created</span>
+              <span id="share-created" class="text-white/80 text-right">—</span>
+            </div>
+            <div class="flex items-center justify-between gap-3">
+              <span class="text-white/40">Expires</span>
+              <span id="share-expires" class="text-white/80 text-right">—</span>
+            </div>
+            <div class="flex items-center justify-between gap-3">
+              <span class="text-white/40">Max views</span>
+              <span id="share-maxviews" class="text-white/80 text-right">—</span>
+            </div>
+            <div class="flex items-center justify-between gap-3">
+              <span class="text-white/40">Remaining views</span>
+              <span id="share-remaining" class="text-white/80 text-right">—</span>
+            </div>
+            <div class="flex items-center justify-between gap-3">
+              <span class="text-white/40">Status</span>
+              <span id="share-status" class="text-right">—</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="space-y-2.5 mt-5">
+          <button class="btn-secondary w-full" data-nav="create">
+            <i data-lucide="plus" class="w-[18px] h-[18px]"></i> Create another secret
+          </button>
+          <button id="btn-delete-secret" class="btn-danger w-full">
+            <i data-lucide="trash-2" class="w-[18px] h-[18px]"></i> Delete secret
+          </button>
+        </div>
+
+        <p class="text-[11.5px] text-white/20 text-center mt-5 leading-relaxed px-4">
+          This code is the only way to reach the message. If you lose it, the message cannot be recovered.
+        </p>
+      </section>
+
+      <!-- ===================== UNLOCK ===================== -->
+      <section class="screen" data-screen="unlock">
+        <header class="flex items-center gap-3 mb-8">
+          <button class="icon-btn md:hidden" data-nav="home" aria-label="Back">
+            <i data-lucide="arrow-left" class="w-[18px] h-[18px]"></i>
+          </button>
+        </header>
+
+        <div class="text-center">
+          <div class="w-14 h-14 mx-auto rounded-2xl bg-accent/12 border border-accent/20 grid place-items-center">
+            <i data-lucide="key-round" class="w-6 h-6 text-accent-soft"></i>
+          </div>
+          <h2 class="text-[24px] font-semibold tracking-tight mt-5">Unlock a Secret</h2>
+          <p class="text-[14px] text-white/40 mt-2 max-w-xs mx-auto leading-relaxed">
+            Enter the access code and password to reveal the message.
+          </p>
+        </div>
+
+        <div class="card p-5 mt-7">
+          <label for="unlock-code" class="block text-[12.5px] font-semibold text-white/50 uppercase tracking-wider mb-2">Access code</label>
+          <input id="unlock-code" type="text" class="field tracking-[0.14em] font-medium uppercase"
+                 placeholder="XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false"
+                 inputmode="text" maxlength="14" />
+
+          <label for="unlock-pin" class="block text-[12.5px] font-semibold text-white/50 uppercase tracking-wider mb-2 mt-4">Password</label>
+          <div class="relative">
+            <input id="unlock-pin" type="password" class="field pr-12" placeholder="Enter the password" autocomplete="off" maxlength="64" />
+            <button type="button" class="absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 grid place-items-center rounded-lg text-white/40 hover:text-white transition" data-toggle-pin="unlock-pin" aria-label="Show password">
+              <i data-lucide="eye" class="w-[17px] h-[17px]"></i>
+            </button>
+          </div>
+
+          <div id="unlock-error" class="hidden mt-4 rounded-2xl border border-danger/25 bg-danger/10 px-4 py-3 text-[13px] text-danger leading-relaxed"></div>
+
+          <button id="unlock-submit" class="btn-primary w-full mt-5">
+            <i data-lucide="unlock" class="w-[18px] h-[18px]"></i>
+            Unlock Message
+          </button>
+        </div>
+
+        <p class="text-[11.5px] text-white/20 text-center mt-5 leading-relaxed px-4">
+          Decryption happens entirely in your browser. The password is never sent anywhere.
+        </p>
+      </section>
+
+      <!-- ===================== VIEW MESSAGE ===================== -->
+      <section class="screen" data-screen="view">
+        <header class="flex items-center justify-between mb-6">
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-mint/12 border border-mint/25 grid place-items-center">
+              <i data-lucide="lock-open" class="w-4 h-4 text-mint"></i>
+            </div>
+            <div>
+              <p class="text-[13.5px] font-semibold leading-tight">Secret Unlocked</p>
+              <p class="text-[11px] text-white/35 -mt-0.5">Decrypted on this device</p>
+            </div>
+          </div>
+          <button class="icon-btn" id="view-close-top" aria-label="Close">
+            <i data-lucide="x" class="w-[18px] h-[18px]"></i>
+          </button>
+        </header>
+
+        <div class="card p-5">
+          <div class="relative">
+            <p id="view-message" class="text-[15.5px] leading-relaxed whitespace-pre-wrap break-words text-white/95"></p>
+            <div id="view-blur" class="hidden absolute inset-0 backdrop-blur-xl bg-ink/50 rounded-xl grid place-items-center">
+              <p class="text-[13px] text-white/50">Message hidden</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="card p-5 mt-4">
+          <div class="space-y-3 text-[13.5px]">
+            <div class="flex items-center justify-between gap-3">
+              <span class="text-white/40">Created</span>
+              <span id="view-created" class="text-white/80 text-right">—</span>
+            </div>
+            <div class="flex items-center justify-between gap-3">
+              <span class="text-white/40">Expires</span>
+              <span id="view-expires" class="text-white/80 text-right">—</span>
+            </div>
+            <div class="flex items-center justify-between gap-3">
+              <span class="text-white/40">Remaining views</span>
+              <span id="view-remaining" class="text-white/80 text-right">—</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5 mt-5">
+          <button id="view-copy" class="btn-secondary">
+            <i data-lucide="copy" class="w-[18px] h-[18px]"></i> Copy
+          </button>
+          <button id="view-hide" class="btn-secondary">
+            <i data-lucide="eye-off" class="w-[18px] h-[18px]"></i> Hide
+          </button>
+        </div>
+        <button id="view-close" class="btn-ghost w-full mt-2">
+          <i data-lucide="x" class="w-4 h-4"></i> Close message
+        </button>
+
+        <p class="text-[11.5px] text-white/20 text-center mt-5 leading-relaxed px-4">
+          Anyone viewing this message can still copy, screenshot or photograph it. SecretDrop cannot prevent that.
+        </p>
+      </section>
+
+      <!-- ===================== HISTORY ===================== -->
+      <section class="screen" data-screen="history">
+        <header class="mb-7">
+          <h2 class="text-[22px] font-semibold tracking-tight">My Messages</h2>
+          <p class="text-[13px] text-white/40 mt-1">Secrets created on this device. Stored locally only.</p>
+        </header>
+        <div id="history-list" class="space-y-3"></div>
+      </section>
+
+      <!-- ===================== SETTINGS ===================== -->
+      <section class="screen" data-screen="settings">
+        <header class="flex items-center gap-3 mb-7">
+          <button class="icon-btn md:hidden" data-nav="home" aria-label="Back">
+            <i data-lucide="arrow-left" class="w-[18px] h-[18px]"></i>
+          </button>
+          <h2 class="text-[22px] font-semibold tracking-tight">Settings</h2>
+        </header>
+
+        <div class="card overflow-hidden">
+          <button class="w-full flex items-center gap-3.5 px-5 py-4 text-left hover:bg-white/[.03] transition" data-nav="about">
+            <i data-lucide="shield-check" class="w-[18px] h-[18px] text-white/45"></i>
+            <span class="flex-1 text-[14.5px]">Privacy &amp; About</span>
+            <i data-lucide="chevron-right" class="w-4 h-4 text-white/25"></i>
+          </button>
+          <div class="h-px bg-white/[.06] mx-5"></div>
+          <div class="flex items-center gap-3.5 px-5 py-4">
+            <i data-lucide="moon" class="w-[18px] h-[18px] text-white/45"></i>
+            <span class="flex-1 text-[14.5px]">Theme</span>
+            <span class="text-[13px] text-white/35">Dark only</span>
+          </div>
+          <div class="h-px bg-white/[.06] mx-5"></div>
+          <div class="flex items-center gap-3.5 px-5 py-4">
+            <i data-lucide="info" class="w-[18px] h-[18px] text-white/45"></i>
+            <span class="flex-1 text-[14.5px]">Version</span>
+            <span class="text-[13px] text-white/35">1.0.0</span>
+          </div>
+        </div>
+
+        <button id="btn-clear-history" class="btn-danger w-full mt-5">
+          <i data-lucide="trash-2" class="w-[18px] h-[18px]"></i> Clear local history
+        </button>
+        <p class="text-[11.5px] text-white/25 text-center mt-3 leading-relaxed px-4">
+          SecretDrop never collects emails, names or message contents. There is nothing else to clear.
+        </p>
+      </section>
+
+      <!-- ===================== ABOUT ===================== -->
+      <section class="screen" data-screen="about">
+        <header class="flex items-center gap-3 mb-7">
+          <button class="icon-btn md:hidden" data-nav="settings" aria-label="Back">
+            <i data-lucide="arrow-left" class="w-[18px] h-[18px]"></i>
+          </button>
+          <h2 class="text-[22px] font-semibold tracking-tight">Privacy &amp; About</h2>
+        </header>
+
+        <div class="card p-5">
+          <h3 class="text-[15px] font-semibold mb-2">How SecretDrop works</h3>
+          <p class="text-[13.5px] text-white/45 leading-relaxed">
+            Your message is encrypted in your browser with AES-256-GCM using a key derived from your password
+            (PBKDF2 · SHA-256 · 210,000 iterations · random 128-bit salt). Only the encrypted blob is ever stored.
+            The password never leaves your device and is never transmitted.
+          </p>
+        </div>
+
+        <div class="card p-5 mt-3">
+          <h3 class="text-[15px] font-semibold mb-2">What we never collect</h3>
+          <ul class="text-[13.5px] text-white/45 space-y-2 leading-relaxed">
+            <li class="flex gap-2.5"><i data-lucide="minus" class="w-4 h-4 mt-0.5 shrink-0 text-white/25"></i> Your message contents</li>
+            <li class="flex gap-2.5"><i data-lucide="minus" class="w-4 h-4 mt-0.5 shrink-0 text-white/25"></i> Your password or PIN</li>
+            <li class="flex gap-2.5"><i data-lucide="minus" class="w-4 h-4 mt-0.5 shrink-0 text-white/25"></i> Emails, names or accounts</li>
+            <li class="flex gap-2.5"><i data-lucide="minus" class="w-4 h-4 mt-0.5 shrink-0 text-white/25"></i> Analytics on message content</li>
+          </ul>
+        </div>
+
+        <div class="card p-5 mt-3">
+          <h3 class="text-[15px] font-semibold mb-2">Limitations you should know</h3>
+          <p class="text-[13.5px] text-white/45 leading-relaxed">
+            A receiver who can read a message can also copy, screenshot or photograph it. No web app can prevent that.
+            If you lose the access code, the message cannot be recovered. Local history is a convenience only —
+            clearing it removes your saved codes from this device.
+          </p>
+        </div>
+
+        <p class="text-[11.5px] text-white/20 text-center mt-6">SecretDrop v1.0.0 · No account. No tracking.</p>
+      </section>
+
+    </div>
+  </main>
+</div>
+
+<!-- ===================== BOTTOM NAV ===================== -->
+<nav class="md:hidden fixed bottom-0 inset-x-0 z-40 border-t border-white/[.07] bg-[#0A0A0E]/90 backdrop-blur-xl pb-[env(safe-area-inset-bottom)]">
+  <div class="grid grid-cols-4 max-w-lg mx-auto">
+    <button class="nav-btn" data-nav="home"><i data-lucide="house"></i><span>Home</span></button>
+    <button class="nav-btn" data-nav="create"><i data-lucide="plus-circle"></i><span>Create</span></button>
+    <button class="nav-btn" data-nav="unlock"><i data-lucide="key-round"></i><span>Unlock</span></button>
+    <button class="nav-btn" data-nav="history"><i data-lucide="history"></i><span>History</span></button>
+  </div>
+</nav>
+
+<!-- ===================== TOASTS ===================== -->
+<div id="toasts" class="fixed top-[max(0.75rem,env(safe-area-inset-top))] inset-x-0 z-[60] flex flex-col items-center gap-2 px-4 pointer-events-none"></div>
+
+<!-- ===================== MODAL ===================== -->
+<div id="modal" class="fixed inset-0 z-50 hidden">
+  <div class="absolute inset-0 bg-black/70 backdrop-blur-sm" data-modal-close></div>
+  <div class="absolute inset-x-0 bottom-0 md:inset-0 md:grid md:place-items-center p-4">
+    <div class="modal-panel w-full md:max-w-sm rounded-3xl bg-surface2 border border-white/10 p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] md:pb-6">
+      <h3 id="modal-title" class="text-[17px] font-semibold"></h3>
+      <p id="modal-msg" class="text-[13.5px] text-white/45 mt-2 leading-relaxed"></p>
+      <div class="flex gap-2.5 mt-6">
+        <button id="modal-cancel" class="btn-secondary flex-1 h-11 text-[14px]">Cancel</button>
+        <button id="modal-ok" class="btn-primary flex-1 h-11 text-[14px]">Confirm</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============================================================================
+   SecretDrop — single-file application
+   Sections:
+     1. Config & constants
+     2. Utilities
+     3. Crypto (PBKDF2 + AES-256-GCM)
+     4. Access codes
+     5. Local record store + Service layer
+     6. UI primitives (toast, modal, nav)
+     7. Create flow
+     8. Share flow
+     9. Unlock / View flow
+    10. History
+    11. Settings
+    12. Boot
+   ========================================================================== */
+(function () {
+  'use strict';
+
+  /* --------------------------------------------------------------------------
+     1. CONFIG
+     -------------------------------------------------------------------------- */
+
+  const APP_VERSION = '1.0.0';
+
+  /**
+   * FIREBASE MODE
+   * Leave this object empty to run in Local Device Mode (no server required).
+   * Fill it in AND deploy the Cloud Functions to switch to shared mode.
+   * See the README in the answer for the exact server-side contract.
+   */
+const firebaseConfig = {
+  apiKey: "AIzaSyCQjIus6fk9WeeEglh4avCqW6relmj3u1k",
+  authDomain: "secretdrop-app-ddfea.firebaseapp.com",
+  projectId: "secretdrop-app-ddfea",
+  storageBucket: "secretdrop-app-ddfea.firebasestorage.app",
+  messagingSenderId: "1016455068990",
+  appId: "1:1016455068990:web:cdb54b14b7a6998997006f",
+  measurementId: "G-DQCR5L1NBK"
+};
+  const FIREBASE_REGION = 'us-central1';
+  const APP_CHECK_SITE_KEY = ''; // reCAPTCHA v3 site key, optional
+
+  const FIREBASE_ENABLED = Boolean(firebaseConfig.projectId && firebaseConfig.apiKey);
+
+  const RECORDS_KEY = 'secretdrop.records.v1';
+  const MAX_MESSAGE_LEN = 5000;
+  const MIN_PIN_LEN = 6;
+  const MAX_PIN_LEN = 64;
+  const KDF_ITERATIONS = 210000;
+
+  const EXPIRY_OPTIONS = [
+    { label: '1 Hour',    ms: 3600 * 1000 },
+    { label: '6 Hours',   ms: 6 * 3600 * 1000 },
+    { label: '24 Hours',  ms: 24 * 3600 * 1000, active: true },
+    { label: '7 Days',    ms: 7 * 24 * 3600 * 1000 },
+    { label: '30 Days',   ms: 30 * 24 * 3600 * 1000 },
+    { label: 'No limit',  ms: 0 }
+  ];
+
+  const VIEW_OPTIONS = [
+    { label: '1 View',    value: 1 },
+    { label: '3 Views',   value: 3, active: true },
+    { label: '5 Views',   value: 5 },
+    { label: '10 Views',  value: 10 },
+    { label: 'Unlimited', value: 0 }
+  ];
+
+  /* --------------------------------------------------------------------------
+     2. UTILITIES
+     -------------------------------------------------------------------------- */
+
+  const $  = (sel, root = document) => root.querySelector(sel);
+  const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+
+  const encoder = new TextEncoder();
+  const decoder = new TextDecoder();
+
+  function refreshIcons() {
+    if (window.lucide && typeof window.lucide.createIcons === 'function') {
+      window.lucide.createIcons();
+    }
+  }
+
+  function bytesToBase64(buffer) {
+    const bytes = new Uint8Array(buffer);
+    let binary = '';
+    const chunk = 0x8000;
+    for (let i = 0; i < bytes.length; i += chunk) {
+      binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+    }
+    return btoa(binary);
+  }
+
+  function base64ToBytes(str) {
+    const binary = atob(str);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+    return bytes;
+  }
+
+  function randomBytes(n) {
+    const b = new Uint8Array(n);
+    crypto.getRandomValues(b);
+    return b;
+  }
+
+  function bytesToHex(bytes) {
+    return Array.from(bytes).map(b => b.toString(16).padStart(2, '0')).join('');
+  }
+
+  async function sha256Hex(text) {
+    const digest = await crypto.subtle.digest('SHA-256', encoder.encode(text));
+    return bytesToHex(new Uint8Array(digest));
+  }
+
+  function uid() {
+    if (crypto.randomUUID) return crypto.randomUUID();
+    return bytesToHex(randomBytes(16));
+  }
+
+  function randomToken() {
+    return bytesToHex(randomBytes(24));
+  }
+
+  function formatDate(ms) {
+    if (!ms) return 'Never';
+    const d = new Date(ms);
+    return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) +
+           ' · ' + d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+  }
+
+  function formatShortDate(ms) {
+    if (!ms) return 'No expiry';
+    const d = new Date(ms);
+    return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) +
+           ', ' + d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+  }
+
+  function computeStatus(rec) {
+    if (!rec) return 'missing';
+    if (rec.status === 'deleted') return 'deleted';
+    if (rec.status === 'used') return 'used';
+    if (rec.expiresAt && Date.now() >= rec.expiresAt) return 'expired';
+    if (rec.maxViews > 0 && rec.views >= rec.maxViews) return 'used';
+    return 'active';
+  }
+
+  const STATUS_META = {
+    active:  { label: 'Active',   cls: 'bg-mint/12 text-mint border-mint/25' },
+    expired: { label: 'Expired',  cls: 'bg-white/[.05] text-white/45 border-white/10' },
+    used:    { label: 'Used',     cls: 'bg-warn/12 text-warn border-warn/25' },
+    deleted: { label: 'Deleted',  cls: 'bg-danger/12 text-danger border-danger/25' },
+    missing: { label: 'Unknown',  cls: 'bg-white/[.05] text-white/45 border-white/10' }
+  };
+
+  function statusPill(status) {
+    const meta = STATUS_META[status] || STATUS_META.missing;
+    return `<span class="inline-flex items-center h-6 px-2.5 rounded-lg border text-[11px] font-medium ${meta.cls}">${meta.label}</span>`;
+  }
+
+  /* --------------------------------------------------------------------------
+     3. CRYPTO — PBKDF2 (SHA-256) → AES-256-GCM
+     -------------------------------------------------------------------------- */
+
+  async function deriveKey(password, saltBytes, iterations) {
+    const baseKey = await crypto.subtle.importKey(
+      'raw', encoder.encode(password), { name: 'PBKDF2' }, false, ['deriveKey']
+    );
+    return crypto.subtle.deriveKey(
+      { name: 'PBKDF2', salt: saltBytes, iterations, hash: 'SHA-256' },
+      baseKey,
+      { name: 'AES-GCM', length: 256 },
+      false,
+      ['encrypt', 'decrypt']
+    );
+  }
+
+  async function encryptSecret(plaintext, password) {
+    const salt = randomBytes(16);
+    const iv = randomBytes(12);
+    const iterations = KDF_ITERATIONS;
+    const key = await deriveKey(password, salt, iterations);
+    const cipherBuf = await crypto.subtle.encrypt(
+      { name: 'AES-GCM', iv }, key, encoder.encode(plaintext)
+    );
+    return {
+      ciphertext: bytesToBase64(cipherBuf),
+      iv: bytesToBase64(iv),
+      salt: bytesToBase64(salt),
+      kdfIterations: iterations,
+      algorithm: 'AES-256-GCM'
+    };
+  }
+
+  /** Throws if the password is wrong (AES-GCM authentication failure). */
+  async function decryptSecret(record, password) {
+    const key = await deriveKey(password, base64ToBytes(record.salt), record.kdfIterations);
+    const plainBuf = await crypto.subtle.decrypt(
+      { name: 'AES-GCM', iv: base64ToBytes(record.iv) },
+      key,
+      base64ToBytes(record.ciphertext)
+    );
+    return decoder.decode(plainBuf);
+  }
+
+  /* --------------------------------------------------------------------------
+     4. ACCESS CODES
+     -------------------------------------------------------------------------- */
+
+  // Crockford-style alphabet: no 0/O/1/I/L/U to avoid transcription errors.
+  const CODE_ALPHABET = '23456789ABCDEFGHJKMNPQRSTVWXYZ';
+  const CODE_LENGTH = 12;
+
+  function randomIndex(len) {
+    const limit = Math.floor(256 / len) * len;
+    const buf = new Uint8Array(1);
+    let v;
+    do { crypto.getRandomValues(buf); v = buf[0]; } while (v >= limit);
+    return v % len;
+  }
+
+  function generateAccessCode() {
+    let raw = '';
+    for (let i = 0; i < CODE_LENGTH; i++) raw += CODE_ALPHABET[randomIndex(CODE_ALPHABET.length)];
+    return raw.replace(/(.{4})(?=.)/g, '$1-');
+  }
+
+  function normalizeCode(input) {
+    return String(input || '').toUpperCase().replace(/[^0-9A-Z]/g, '');
+  }
+
+  function formatCode(raw) {
+    return normalizeCode(raw).slice(0, CODE_LENGTH).replace(/(.{4})(?=.)/g, '$1-');
+  }
+
+  function isCompleteCode(raw) {
+    const n = normalizeCode(raw);
+    return n.length === CODE_LENGTH && n.split('').every(ch => CODE_ALPHABET.includes(ch));
+  }
+
+  /* --------------------------------------------------------------------------
+     5. LOCAL STORE + SERVICE LAYER
+     -------------------------------------------------------------------------- */
+
+  const LocalDB = {
+    all() {
+      try {
+        const raw = localStorage.getItem(RECORDS_KEY);
+        if (!raw) return {};
+        const parsed = JSON.parse(raw);
+        return parsed && typeof parsed === 'object' ? parsed : {};
+      } catch (err) {
+        console.warn('SecretDrop: could not read local records', err);
+        return {};
+      }
+    },
+    saveAll(obj) {
+      try {
+        localStorage.setItem(RECORDS_KEY, JSON.stringify(obj));
+        return true;
+      } catch (err) {
+        console.error('SecretDrop: local storage write failed', err);
+        return false;
+      }
+    },
+    list() {
+      return Object.values(this.all()).sort((a, b) => b.createdAt - a.createdAt);
+    },
+    findById(id) {
+      return this.all()[id] || null;
+    },
+    findByHash(hash) {
+      return Object.values(this.all()).find(r => r.accessCodeHash === hash) || null;
+    },
+    upsert(rec) {
+      const all = this.all();
+      all[rec.id] = rec;
+      return this.saveAll(all);
+    },
+    clear() {
+      try { localStorage.removeItem(RECORDS_KEY); } catch (_) {}
+    }
+  };
+
+  /**
+   * Service — the single data boundary used by the UI.
+   * In Local Device Mode everything lives in localStorage.
+   * In Firebase Mode the same methods call Cloud Functions.
+   */
+  const Service = {
+    async create(encryptedPayload, options) {
+      if (FIREBASE_ENABLED) return FirebaseService.create(encryptedPayload, options);
+
+      const now = Date.now();
+      let code = '';
+      let hash = '';
+      let attempts = 0;
+
+      do {
+        code = generateAccessCode();
+        hash = await sha256Hex(normalizeCode(code));
+        attempts++;
+      } while (LocalDB.findByHash(hash) && attempts < 10);
+
+      const record = {
+        id: uid(),
+        mode: 'local',
+        accessCode: code,
+        accessCodeHash: hash,
+        ciphertext: encryptedPayload.ciphertext,
+        iv: encryptedPayload.iv,
+        salt: encryptedPayload.salt,
+        kdfIterations: encryptedPayload.kdfIterations,
+        algorithm: encryptedPayload.algorithm,
+        createdAt: now,
+        expiresAt: options.expiresIn ? now + options.expiresIn : 0,
+        maxViews: options.maxViews,
+        views: 0,
+        status: 'active',
+        deleteToken: randomToken()
+      };
+
+      if (!LocalDB.upsert(record)) {
+        throw new Error('Unable to save the secret on this device. Storage may be full.');
+      }
+      return record;
+    },
+
+    async fetch(code) {
+      if (FIREBASE_ENABLED) return FirebaseService.fetch(code);
+      const hash = await sha256Hex(normalizeCode(code));
+      return LocalDB.findByHash(hash);
+    },
+
+    /** Atomically consume one view. Returns the updated record, or null. */
+    async consume(id) {
+      if (FIREBASE_ENABLED) return FirebaseService.consume(id);
+
+      const record = LocalDB.findById(id);
+      if (!record) return null;
+      if (computeStatus(record) !== 'active') return null;
+
+      record.views += 1;
+      if (record.maxViews > 0 && record.views >= record.maxViews) record.status = 'used';
+      LocalDB.upsert(record);
+      return record;
+    },
+
+    async remove(id, token) {
+      if (FIREBASE_ENABLED) return FirebaseService.remove(id, token);
+
+      const record = LocalDB.findById(id);
+      if (!record) return false;
+      if (record.deleteToken !== token) return false;
+
+      record.status = 'deleted';
+      record.ciphertext = '';
+      record.iv = '';
+      record.salt = '';
+      LocalDB.upsert(record);
+      return true;
+    }
+  };
+
+  /* ---- Firebase adapter (activated only when firebaseConfig is filled) ---- */
+const FirebaseService = {
+  _db: null,
+  async init() {
+    if (this._db) return this._db;
+    const { initializeApp } = await import('https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js');   
+    const { getFirestore } = await import('https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js');
+
+    const app = initializeApp(firebaseConfig);
+    this._db = getFirestore(app);
+    return this._db;
+  },
+
+  async create(encryptedPayload, options) {
+    const db = await this.init();
+    const { collection, doc, setDoc, query, where, getDocs } = await import('https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js');
+
+    const now = Date.now();
+    let code = '';
+    let hash = '';
+    let attempts = 0;
+
+    // Generate a unique access code (Crockford-style alphabet, 12 chars)
+    const CODE_ALPHABET = '23456789ABCDEFGHJKMNPQRSTVWXYZ';
+    do {
+      code = '';
+      for (let i = 0; i < 12; i++) {
+        code += CODE_ALPHABET[Math.floor(Math.random() * CODE_ALPHABET.length)];
+      }
+      code = code.replace(/(.{4})(?=.)/g, '$1-');
+      hash = await sha256Hex(normalizeCode(code)); // Uses your existing sha256Hex helper
+
+      const q = query(collection(db, 'secrets'), where('accessCodeHash', '==', hash));
+      const snapshot = await getDocs(q);
+      attempts++;
+      if (snapshot.empty) break;
+    } while (attempts < 10);
+
+    const record = {
+      id: doc(collection(db, 'secrets')).id, // Generate a new document ID
+      accessCode: code,
+      accessCodeHash: hash,
+      ciphertext: encryptedPayload.ciphertext,
+      iv: encryptedPayload.iv,
+      salt: encryptedPayload.salt,
+      kdfIterations: encryptedPayload.kdfIterations,
+      algorithm: encryptedPayload.algorithm,
+      createdAt: now,
+      expiresAt: options.expiresIn ? now + options.expiresIn : 0,
+      maxViews: options.maxViews,
+      views: 0,
+      status: 'active',
+      deleteToken: randomToken() // Uses your existing randomToken helper
+    };
+
+    console.log('[SecretDrop] Writing to Firestore:', {
+      project: firebaseConfig.projectId,
+      path: 'secrets/' + record.id,
+      accessCodeHash: hash,
+      accessCode: code
+    });
+
+    try {
+      await setDoc(doc(db, 'secrets', record.id), record);
+      console.log('[SecretDrop] ✅ Firestore write SUCCEEDED');
+      console.log('[SecretDrop] Check your Firestore console at: https://console.firebase.google.com/project/' + firebaseConfig.projectId + '/firestore/data/~2Fsecrets');
+    } catch (err) {
+      console.error('[SecretDrop] ❌ Firestore write FAILED');
+      console.error('[SecretDrop] Error code:', err.code);
+      console.error('[SecretDrop] Error message:', err.message);
+      console.error('[SecretDrop] Full error:', err);
+      throw err;
+    }
+
+    // Also save a local copy so History / Recent Activity works
+    LocalDB.upsert(record);
+
+    return record;
+  },
+
+  async fetch(code) {
+    const db = await this.init();
+    const { collection, query, where, getDocs } = await import('https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js');
+
+    const hash = await sha256Hex(normalizeCode(code));
+    const q = query(collection(db, 'secrets'), where('accessCodeHash', '==', hash));
+    const snapshot = await getDocs(q);
+
+    if (snapshot.empty) return null;
+    const doc = snapshot.docs[0];
+    return { id: doc.id, ...doc.data() };
+  },
+
+  async consume(id) {
+    const db = await this.init();
+    const { doc, getDoc, updateDoc } = await import('https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js');
+
+    const docRef = doc(db, 'secrets', id);
+    const docSnap = await getDoc(docRef);
+    if (!docSnap.exists()) return null;
+
+    const record = docSnap.data();
+    if (record.status !== 'active') return null;
+    if (record.expiresAt && Date.now() >= record.expiresAt) return null;
+    if (record.maxViews > 0 && record.views >= record.maxViews) return null;
+
+    const newViews = record.views + 1;
+    const newStatus = (record.maxViews > 0 && newViews >= record.maxViews) ? 'used' : 'active';
+
+    await updateDoc(docRef, { views: newViews, status: newStatus });
+
+    return { ...record, id, views: newViews, status: newStatus };
+  },
+
+  async remove(id, token) {
+    const db = await this.init();
+    const { doc, getDoc, updateDoc } = await import('https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js');
+
+    const docRef = doc(db, 'secrets', id);
+    const docSnap = await getDoc(docRef);
+    if (!docSnap.exists()) return false;
+
+    const record = docSnap.data();
+    if (record.deleteToken !== token) return false;
+
+    await updateDoc(docRef, {
+      status: 'deleted',
+      ciphertext: '',
+      iv: '',
+      salt: ''
+    });
+    return true;
+  }
+};
+
+  /* --------------------------------------------------------------------------
+     6. UI PRIMITIVES
+     -------------------------------------------------------------------------- */
+
+  let currentScreen = 'home';
+  let screens = {};
+
+  function go(name) {
+    if (!screens[name]) name = 'home';
+    currentScreen = name;
+
+    Object.keys(screens).forEach(key => {
+      screens[key].classList.toggle('active', key === name);
+    });
+
+    $$('[data-nav]').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.nav === name && btn.classList.contains('nav-btn'));
+      btn.classList.toggle('active', btn.dataset.nav === name && btn.classList.contains('side-btn'));
+    });
+
+    window.scrollTo(0, 0);
+
+    if (name === 'history') renderHistory();
+    if (name === 'home') renderHomeRecent();
+
+    refreshIcons();
+  }
+
+  function toast(message, type = 'info') {
+    const host = $('#toasts');
+    if (!host) return;
+
+    const icons = { success: 'check-circle', error: 'alert-circle', info: 'info' };
+    const colors = { success: 'text-mint', error: 'text-danger', info: 'text-accent-soft' };
+
+    const el = document.createElement('div');
+    el.className = 'toast pointer-events-auto flex items-center gap-2.5 max-w-sm w-full sm:w-auto ' +
+      'rounded-2xl border border-white/10 bg-surface2/95 backdrop-blur-xl px-4 py-3 shadow-2xl';
+    el.innerHTML =
+      `<i data-lucide="${icons[type] || icons.info}" class="w-4 h-4 shrink-0 ${colors[type] || colors.info}"></i>` +
+      `<span class="text-[13px] text-white/85 leading-snug"></span>`;
+    el.querySelector('span').textContent = message;
+
+    host.appendChild(el);
+    refreshIcons();
+
+    setTimeout(() => {
+      el.classList.add('out');
+      setTimeout(() => el.remove(), 260);
+    }, 2800);
+  }
+
+  function confirmDialog({ title, message, confirmText = 'Confirm', cancelText = 'Cancel', danger = false }) {
+    return new Promise(resolve => {
+      const modal = $('#modal');
+      const okBtn = $('#modal-ok');
+      const cancelBtn = $('#modal-cancel');
+
+      $('#modal-title').textContent = title;
+      $('#modal-msg').textContent = message;
+      okBtn.textContent = confirmText;
+      cancelBtn.textContent = cancelText;
+      okBtn.className = (danger ? 'btn-danger' : 'btn-primary') + ' flex-1 h-11 text-[14px]';
+
+      modal.classList.remove('hidden');
+
+      const cleanup = () => {
+        modal.classList.add('hidden');
+        okBtn.removeEventListener('click', onOk);
+        cancelBtn.removeEventListener('click', onCancel);
+        modal.querySelector('[data-modal-close]').removeEventListener('click', onCancel);
+      };
+      const onOk = () => { cleanup(); resolve(true); };
+      const onCancel = () => { cleanup(); resolve(false); };
+
+      okBtn.addEventListener('click', onOk);
+      cancelBtn.addEventListener('click', onCancel);
+      modal.querySelector('[data-modal-close]').addEventListener('click', onCancel);
+    });
+  }
+
+  function setLoading(btn, loading, label) {
+    if (!btn) return;
+    if (loading) {
+      if (!btn.dataset.originalHtml) btn.dataset.originalHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = `<span class="spinner"></span><span>${label || 'Working…'}</span>`;
+    } else {
+      btn.disabled = false;
+      if (btn.dataset.originalHtml) {
+        btn.innerHTML = btn.dataset.originalHtml;
+        delete btn.dataset.originalHtml;
+      }
+      refreshIcons();
+    }
+  }
+
+  async function copyText(text) {
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+        return true;
+      }
+    } catch (_) { /* fall through */ }
+
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-1000px';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return ok;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function buildShareLink(code) {
+    const base = location.origin + location.pathname;
+    return base + '#/unlock?c=' + encodeURIComponent(code);
+  }
+
+  /* --------------------------------------------------------------------------
+     7. CREATE FLOW
+     -------------------------------------------------------------------------- */
+
+  const createState = { expiresIn: 24 * 3600 * 1000, maxViews: 3 };
+  let createBusy = false;
+
+  function renderOptionChips() {
+    const expiryBox = $('#expiry-options');
+    const viewBox = $('#view-options');
+
+    expiryBox.innerHTML = EXPIRY_OPTIONS.map(opt =>
+      `<button type="button" class="chip ${opt.active ? 'active' : ''}" data-expiry="${opt.ms}">${opt.label}</button>`
+    ).join('');
+
+    viewBox.innerHTML = VIEW_OPTIONS.map(opt =>
+      `<button type="button" class="chip ${opt.active ? 'active' : ''}" data-views="${opt.value}">${opt.label}</button>`
+    ).join('');
+
+    expiryBox.addEventListener('click', e => {
+      const btn = e.target.closest('[data-expiry]');
+      if (!btn) return;
+      createState.expiresIn = Number(btn.dataset.expiry);
+      $$('[data-expiry]', expiryBox).forEach(b => b.classList.toggle('active', b === btn));
+    });
+
+    viewBox.addEventListener('click', e => {
+      const btn = e.target.closest('[data-views]');
+      if (!btn) return;
+      createState.maxViews = Number(btn.dataset.views);
+      $$('[data-views]', viewBox).forEach(b => b.classList.toggle('active', b === btn));
+    });
+  }
+
+  function updateCharCount() {
+    const el = $('#char-count');
+    if (el) el.textContent = String($('#msg').value.length);
+  }
+
+  function showCreateError(message) {
+    const box = $('#create-error');
+    if (!box) return;
+    if (!message) {
+      box.classList.add('hidden');
+      box.textContent = '';
+      return;
+    }
+    box.textContent = message;
+    box.classList.remove('hidden');
+  }
+
+  function validateCreate(message, pin, confirm) {
+    if (!message.trim()) return 'Please write a message before generating a code.';
+    if (message.length > MAX_MESSAGE_LEN) return 'Your message is too long. The maximum is 5,000 characters.';
+    if (pin.length < MIN_PIN_LEN) return `Your password must be at least ${MIN_PIN_LEN} characters long.`;
+    if (pin.length > MAX_PIN_LEN) return `Your password must be ${MAX_PIN_LEN} characters or fewer.`;
+    if (pin !== confirm) return 'The passwords do not match. Please re-enter them.';
+    return null;
+  }
+
+  async function handleCreate() {
+    if (createBusy) return;
+
+    const message = $('#msg').value;
+    const pin = $('#pin').value;
+    const confirm = $('#pin-confirm').value;
+    const submitBtn = $('#create-submit');
+
+    const validationError = validateCreate(message, pin, confirm);
+    if (validationError) {
+      showCreateError(validationError);
+      toast(validationError, 'error');
+      return;
+    }
+    showCreateError(null);
+
+    createBusy = true;
+    setLoading(submitBtn, true, 'Encrypting…');
+
+    try {
+      const encrypted = await encryptSecret(message.trim(), pin);
+      const record = await Service.create(encrypted, {
+        expiresIn: createState.expiresIn,
+        maxViews: createState.maxViews
+      });
+
+      // Wipe the plaintext from the form immediately.
+      $('#msg').value = '';
+      $('#pin').value = '';
+      $('#pin-confirm').value = '';
+      updateCharCount();
+
+      showShareScreen(record);
+      toast('Secret created successfully.', 'success');
+    } catch (err) {
+      console.error('[SecretDrop] ❌ CREATE FLOW FAILED');
+      console.error('[SecretDrop] Error name:', err && err.name);
+      console.error('[SecretDrop] Error code:', err && err.code);
+      console.error('[SecretDrop] Error message:', err && err.message);
+      console.error('[SecretDrop] Full error:', err);
+      const msg = err && err.message
+        ? err.message
+        : 'Could not create the secret. Please check your connection and try again.';
+      showCreateError(msg);
+      toast(msg, 'error');
+    } finally {
+      createBusy = false;
+      setLoading(submitBtn, false);
+    }
+  }
+
+  /* --------------------------------------------------------------------------
+     8. SHARE FLOW
+     -------------------------------------------------------------------------- */
+
+  let currentShareRecord = null;
+
+  function renderQr(text) {
+    const container = $('#qr-container');
+    container.innerHTML = '';
+    if (typeof QRCode === 'undefined') {
+      container.innerHTML = '<p class="text-[11px] text-black/50 p-4">QR unavailable</p>';
+      return;
+    }
+    // eslint-disable-next-line no-new
+    new QRCode(container, {
+      text,
+      width: 176,
+      height: 176,
+      colorDark: '#08080B',
+      colorLight: '#FFFFFF',
+      correctLevel: QRCode.CorrectLevel.M
+    });
+  }
+
+  function showShareScreen(record) {
+    currentShareRecord = record;
+    const status = computeStatus(record);
+
+    $('#share-code').textContent = record.accessCode;
+    $('#share-created').textContent = formatDate(record.createdAt);
+    $('#share-expires').textContent = record.expiresAt ? formatDate(record.expiresAt) : 'No expiry';
+    $('#share-maxviews').textContent = record.maxViews > 0 ? String(record.maxViews) : 'Unlimited';
+    $('#share-remaining').textContent = record.maxViews > 0
+      ? String(Math.max(0, record.maxViews - record.views))
+      : 'Unlimited';
+    $('#share-status').innerHTML = statusPill(status);
+
+    go('share');
+
+    // Render QR after the screen is visible so the canvas has layout.
+    renderQr(buildShareLink(record.accessCode));
+    refreshIcons();
+  }
+
+  async function handleCopyCode() {
+    if (!currentShareRecord) return;
+    const ok = await copyText(currentShareRecord.accessCode);
+    toast(ok ? 'Access code copied.' : 'Could not copy. Please copy it manually.', ok ? 'success' : 'error');
+  }
+
+  async function handleShareLink() {
+    if (!currentShareRecord) return;
+    const url = buildShareLink(currentShareRecord.accessCode);
+    const shareData = {
+      title: 'SecretDrop',
+      text: 'Here is my SecretDrop access code: ' + currentShareRecord.accessCode +
+            ' — you will also need the password I gave you separately.',
+      url
+    };
+
+    if (navigator.share) {
+      try {
+        await navigator.share(shareData);
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+
+    const ok = await copyText(url);
+    toast(ok ? 'Link copied to clipboard.' : 'Could not copy the link.', ok ? 'success' : 'error');
+  }
+
+  function handleDownloadQr() {
+    const canvas = $('#qr-container canvas');
+    if (!canvas) {
+      toast('QR code is not ready yet.', 'error');
+      return;
+    }
+    try {
+      const link = document.createElement('a');
+      link.download = 'secretdrop-qr.png';
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+      toast('QR code downloaded.', 'success');
+    } catch (err) {
+      console.error(err);
+      toast('Could not download the QR code.', 'error');
+    }
+  }
+
+  async function handleDeleteSecret() {
+    if (!currentShareRecord) return;
+
+    const confirmed = await confirmDialog({
+      title: 'Delete this secret?',
+      message: 'The message will be revoked immediately and the access code will stop working. This cannot be undone.',
+      confirmText: 'Delete',
+      danger: true
+    });
+    if (!confirmed) return;
+
+    try {
+      const ok = await Service.remove(currentShareRecord.id, currentShareRecord.deleteToken);
+      if (!ok) {
+        toast('Could not delete the secret.', 'error');
+        return;
+      }
+      currentShareRecord = null;
+      toast('Secret deleted.', 'success');
+      go('home');
+    } catch (err) {
+      console.error(err);
+      toast('Could not delete the secret.', 'error');
+    }
+  }
+
+  /* --------------------------------------------------------------------------
+     9. UNLOCK + VIEW FLOW
+     -------------------------------------------------------------------------- */
+
+  let unlockBusy = false;
+  let currentMessage = null;       // { plaintext, record }
+  let messageHidden = false;
+
+  let failedAttempts = 0;
+  let lockUntil = 0;
+
+  function showUnlockError(message) {
+    const box = $('#unlock-error');
+    if (!box) return;
+    if (!message) {
+      box.classList.add('hidden');
+      box.textContent = '';
+      return;
+    }
+    box.textContent = message;
+    box.classList.remove('hidden');
+  }
+
+  async function handleUnlock() {
+    if (unlockBusy) return;
+
+    const codeInput = $('#unlock-code');
+    const pinInput = $('#unlock-pin');
+    const submitBtn = $('#unlock-submit');
+
+    const now = Date.now();
+    if (now < lockUntil) {
+      const secs = Math.ceil((lockUntil - now) / 1000);
+      showUnlockError(`Too many attempts. Please wait ${secs} second${secs === 1 ? '' : 's'} and try again.`);
+      return;
+    }
+
+    const code = normalizeCode(codeInput.value);
+    const pin = pinInput.value;
+
+    if (!isCompleteCode(code)) {
+      showUnlockError('Please enter a valid 12-character access code.');
+      return;
+    }
+    if (!pin) {
+      showUnlockError('Please enter the password for this secret.');
+      return;
+    }
+
+    showUnlockError(null);
+    unlockBusy = true;
+    setLoading(submitBtn, true, 'Unlocking…');
+
+    const registerFailure = (message) => {
+      failedAttempts += 1;
+      if (failedAttempts % 5 === 0) {
+        lockUntil = Date.now() + 30000;
+        showUnlockError(message + ' Too many attempts — please wait 30 seconds.');
+      } else {
+        showUnlockError(message);
+      }
+    };
+
+    try {
+      const record = await Service.fetch(code);
+
+      if (!record) {
+        registerFailure('Invalid access code or password.');
+        return;
+      }
+
+      const status = computeStatus(record);
+
+      if (status === 'expired') {
+        showUnlockError('This secret has expired and is no longer available.');
+        return;
+      }
+      if (status === 'used') {
+        showUnlockError('This secret has already been viewed the maximum number of times.');
+        return;
+      }
+      if (status === 'deleted') {
+        showUnlockError('This secret is no longer available.');
+        return;
+      }
+      if (status !== 'active') {
+        showUnlockError('This secret is no longer available.');
+        return;
+      }
+
+      let plaintext;
+      try {
+        plaintext = await decryptSecret(record, pin);
+      } catch (_) {
+        registerFailure('Invalid access code or password.');
+        return;
+      }
+
+      // Decryption succeeded — now consume a view atomically.
+      const updated = await Service.consume(record.id);
+      if (!updated) {
+        showUnlockError('This secret is no longer available.');
+        return;
+      }
+
+      failedAttempts = 0;
+      showMessageScreen(plaintext, updated);
+
+    } catch (err) {
+      console.error('SecretDrop: unlock failed', err);
+      showUnlockError('Network error. Please check your connection and try again.');
+    } finally {
+      unlockBusy = false;
+      setLoading(submitBtn, false);
+    }
+  }
+
+  function showMessageScreen(plaintext, record) {
+    currentMessage = { plaintext, record };
+    messageHidden = false;
+
+    $('#view-message').textContent = plaintext;
+    $('#view-message').classList.remove('blurred');
+    $('#view-blur').classList.add('hidden');
+
+    $('#view-created').textContent = formatDate(record.createdAt);
+    $('#view-expires').textContent = record.expiresAt ? formatDate(record.expiresAt) : 'No expiry';
+    $('#view-remaining').textContent = record.maxViews > 0
+      ? String(Math.max(0, record.maxViews - record.views))
+      : 'Unlimited';
+
+    go('view');
+  }
+
+  function clearMessageScreen() {
+    currentMessage = null;
+    messageHidden = false;
+    $('#view-message').textContent = '';
+    $('#view-message').classList.remove('blurred');
+    $('#view-blur').classList.add('hidden');
+    $('#unlock-code').value = '';
+    $('#unlock-pin').value = '';
+  }
+
+  function toggleHideMessage() {
+    if (!currentMessage) return;
+    messageHidden = !messageHidden;
+    $('#view-message').classList.toggle('blurred', messageHidden);
+    $('#view-blur').classList.toggle('hidden', !messageHidden);
+  }
+
+  async function copyMessage() {
+    if (!currentMessage) return;
+    const ok = await copyText(currentMessage.plaintext);
+    toast(ok ? 'Message copied.' : 'Could not copy the message.', ok ? 'success' : 'error');
+  }
+
+  /* --------------------------------------------------------------------------
+     10. HISTORY
+     -------------------------------------------------------------------------- */
+
+  function emptyStateHtml(title, subtitle, icon = 'inbox') {
+    return `
+      <div class="card px-5 py-10 text-center">
+        <div class="w-12 h-12 mx-auto rounded-2xl bg-white/[.04] border border-white/10 grid place-items-center">
+          <i data-lucide="${icon}" class="w-5 h-5 text-white/30"></i>
+        </div>
+        <p class="text-[14px] font-medium text-white/70 mt-4">${title}</p>
+        <p class="text-[12.5px] text-white/35 mt-1.5 max-w-[240px] mx-auto leading-relaxed">${subtitle}</p>
+      </div>`;
+  }
+
+  function historyItemHtml(record, compact) {
+    const status = computeStatus(record);
+    const remaining = record.maxViews > 0
+      ? Math.max(0, record.maxViews - record.views)
+      : null;
+
+    return `
+      <div class="card p-4" data-record="${record.id}">
+        <div class="flex items-start justify-between gap-3">
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-2">
+              <code class="text-[13.5px] font-semibold tracking-[0.08em] text-white/90" data-code>••••-••••-••••</code>
+              <button class="w-7 h-7 grid place-items-center rounded-lg text-white/30 hover:text-white/70 transition"
+                      data-action="reveal" aria-label="Show access code">
+                <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+            <p class="text-[11.5px] text-white/30 mt-1.5">
+              ${formatShortDate(record.createdAt)} · ${record.expiresAt ? 'expires ' + formatShortDate(record.expiresAt) : 'no expiry'}
+            </p>
+          </div>
+          <div class="shrink-0">${statusPill(status)}</div>
+        </div>
+
+        <div class="flex items-center gap-4 mt-3 text-[11.5px] text-white/35">
+          <span class="flex items-center gap-1.5">
+            <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+            ${record.views} / ${record.maxViews > 0 ? record.maxViews : '∞'}
+          </span>
+          ${remaining !== null ? `<span>${remaining} remaining</span>` : '<span>Unlimited views</span>'}
+        </div>
+
+        ${compact ? '' : `
+        <div class="flex items-center gap-1.5 mt-3 pt-3 border-t border-white/[.06]">
+          <button class="btn-ghost h-9 px-2.5 text-[12px]" data-action="copy">
+            <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy
+          </button>
+          <button class="btn-ghost h-9 px-2.5 text-[12px]" data-action="share">
+            <i data-lucide="share-2" class="w-3.5 h-3.5"></i> Share
+          </button>
+          <button class="btn-ghost h-9 px-2.5 text-[12px] text-danger/80 hover:text-danger ml-auto" data-action="delete">
+            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Delete
+          </button>
+        </div>`}
+      </div>`;
+  }
+
+  function renderHistory() {
+    const box = $('#history-list');
+    if (!box) return;
+
+    const records = LocalDB.list();
+
+    if (!records.length) {
+      box.innerHTML = emptyStateHtml(
+        'No messages yet',
+        'Secrets you create on this device will appear here with their status and expiry.'
+      );
+      refreshIcons();
+      return;
+    }
+
+    box.innerHTML = records.map(r => historyItemHtml(r, false)).join('');
+    refreshIcons();
+  }
+
+  function renderHomeRecent() {
+    const box = $('#home-recent');
+    if (!box) return;
+
+    const records = LocalDB.list().slice(0, 3);
+
+    if (!records.length) {
+      box.innerHTML = emptyStateHtml(
+        'Nothing here yet',
+        'Create your first secret and it will show up in this list.',
+        'sparkles'
+      );
+      refreshIcons();
+      return;
+    }
+
+    box.innerHTML = records.map(r => historyItemHtml(r, true)).join('');
+    refreshIcons();
+  }
+
+  async function handleHistoryAction(event) {
+    const actionBtn = event.target.closest('[data-action]');
+    if (!actionBtn) return;
+
+    const card = actionBtn.closest('[data-record]');
+    if (!card) return;
+
+    const record = LocalDB.findById(card.dataset.record);
+    if (!record) return;
+
+    const action = actionBtn.dataset.action;
+
+    if (action === 'reveal') {
+      const codeEl = card.querySelector('[data-code]');
+      const revealed = codeEl.dataset.revealed === '1';
+      codeEl.textContent = revealed ? '••••-••••-••••' : record.accessCode;
+      codeEl.dataset.revealed = revealed ? '0' : '1';
+      return;
+    }
+
+    if (action === 'copy') {
+      const ok = await copyText(record.accessCode);
+      toast(ok ? 'Access code copied.' : 'Could not copy.', ok ? 'success' : 'error');
+      return;
+    }
+
+    if (action === 'share') {
+      const url = buildShareLink(record.accessCode);
+      if (navigator.share) {
+        try {
+          await navigator.share({
+            title: 'SecretDrop',
+            text: 'SecretDrop access code: ' + record.accessCode,
+            url
+          });
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
+      const ok = await copyText(url);
+      toast(ok ? 'Link copied.' : 'Could not copy.', ok ? 'success' : 'error');
+      return;
+    }
+
+    if (action === 'delete') {
+      const confirmed = await confirmDialog({
+        title: 'Delete this secret?',
+        message: 'This revokes the access code immediately. The message will no longer be readable by anyone.',
+        confirmText: 'Delete',
+        danger: true
+      });
+      if (!confirmed) return;
+
+      const ok = await Service.remove(record.id, record.deleteToken);
+      toast(ok ? 'Secret deleted.' : 'Could not delete the secret.', ok ? 'success' : 'error');
+      renderHistory();
+      renderHomeRecent();
+    }
+  }
+
+  /* --------------------------------------------------------------------------
+     11. SETTINGS
+     -------------------------------------------------------------------------- */
+
+  async function handleClearHistory() {
+    const confirmed = await confirmDialog({
+      title: 'Clear local history?',
+      message: 'This removes all saved access codes and statuses from this device. ' +
+               'In Local Device Mode the encrypted messages stored on this device are deleted too and cannot be recovered. ' +
+               'Messages already shared keep working as long as the receiver has the code.',
+      confirmText: 'Clear everything',
+      danger: true
+    });
+    if (!confirmed) return;
+
+    LocalDB.clear();
+    renderHistory();
+    renderHomeRecent();
+    toast('Local history cleared.', 'success');
+  }
+
+  /* --------------------------------------------------------------------------
+     12. BOOT
+     -------------------------------------------------------------------------- */
+
+  function setupPinToggles() {
+    document.addEventListener('click', event => {
+      const btn = event.target.closest('[data-toggle-pin]');
+      if (!btn) return;
+
+      const input = document.getElementById(btn.dataset.togglePin);
+      if (!input) return;
+
+      const nowVisible = input.type === 'password';
+      input.type = nowVisible ? 'text' : 'password';
+      btn.innerHTML = `<i data-lucide="${nowVisible ? 'eye-off' : 'eye'}" class="w-[17px] h-[17px]"></i>`;
+      btn.setAttribute('aria-label', nowVisible ? 'Hide password' : 'Show password');
+      refreshIcons();
+    });
+  }
+
+  function setupNavigation() {
+    document.addEventListener('click', event => {
+      const navBtn = event.target.closest('[data-nav]');
+      if (!navBtn) return;
+      event.preventDefault();
+      go(navBtn.dataset.nav);
+    });
+  }
+
+  function setupUnlockCodeInput() {
+    const input = $('#unlock-code');
+    if (!input) return;
+
+    input.addEventListener('input', () => {
+      const formatted = formatCode(input.value);
+      input.value = formatted;
+      try { input.setSelectionRange(formatted.length, formatted.length); } catch (_) {}
+    });
+  }
+
+  function handleDeepLink() {
+    const raw = location.hash.replace(/^#\/?/, '');
+    if (!raw) return;
+
+    const [path, query] = raw.split('?');
+    if (path !== 'unlock') return;
+
+    const params = new URLSearchParams(query || '');
+    const code = params.get('c');
+    if (!code) return;
+
+    go('unlock');
+    const input = $('#unlock-code');
+    if (input) input.value = formatCode(code);
+    setTimeout(() => { const pin = $('#unlock-pin'); if (pin) pin.focus(); }, 250);
+  }
+
+  function init() {
+    screens = {};
+    $$('.screen').forEach(el => { screens[el.dataset.screen] = el; });
+
+    // Secure-context guard
+    if (!window.isSecureContext || !crypto.subtle) {
+      const banner = document.createElement('div');
+      banner.className = 'fixed top-0 inset-x-0 z-[70] bg-danger/90 text-white text-[12.5px] px-4 py-2 text-center';
+      banner.textContent = 'Encryption requires a secure context (HTTPS or localhost). Please open SecretDrop over HTTPS.';
+      document.body.appendChild(banner);
+    }
+
+    renderOptionChips();
+    updateCharCount();
+    setupNavigation();
+    setupPinToggles();
+    setupUnlockCodeInput();
+
+    // Create screen events
+    $('#msg').addEventListener('input', updateCharCount);
+    $('#clear-msg').addEventListener('click', () => {
+      $('#msg').value = '';
+      updateCharCount();
+      $('#msg').focus();
+    });
+    $('#create-submit').addEventListener('click', handleCreate);
+
+    // Share screen events
+    $('#btn-copy').addEventListener('click', handleCopyCode);
+    $('#btn-share').addEventListener('click', handleShareLink);
+    $('#btn-download-qr').addEventListener('click', handleDownloadQr);
+    $('#btn-delete-secret').addEventListener('click', handleDeleteSecret);
+
+    // Unlock events
+    $('#unlock-submit').addEventListener('click', handleUnlock);
+    $('#unlock-pin').addEventListener('keydown', e => {
+      if (e.key === 'Enter') { e.preventDefault(); handleUnlock(); }
+    });
+    $('#unlock-code').addEventListener('keydown', e => {
+      if (e.key === 'Enter') { e.preventDefault(); $('#unlock-pin').focus(); }
+    });
+
+    // View events
+    $('#view-copy').addEventListener('click', copyMessage);
+    $('#view-hide').addEventListener('click', toggleHideMessage);
+    $('#view-close').addEventListener('click', () => { clearMessageScreen(); go('home'); });
+    $('#view-close-top').addEventListener('click', () => { clearMessageScreen(); go('home'); });
+
+    // History events
+    $('#history-list').addEventListener('click', handleHistoryAction);
+    $('#home-recent').addEventListener('click', handleHistoryAction);
+
+    // Settings
+    $('#btn-clear-history').addEventListener('click', handleClearHistory);
+    $('#ver-side').textContent = APP_VERSION;
+
+    // Deep link on load + on hash change
+    handleDeepLink();
+    window.addEventListener('hashchange', handleDeepLink);
+
+    // Initial route
+    if (!location.hash) go('home');
+    else if (currentScreen === 'home') go('home');
+
+    renderHomeRecent();
+    refreshIcons();
+
+    if (FIREBASE_ENABLED) {
+      // Warm up the Firebase adapter so the first call feels instant.
+      FirebaseService.init().catch(err => {
+        console.warn('SecretDrop: Firebase init failed, falling back is not possible in Firebase mode.', err);
+      });
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+</script>
+</body>
+</html>
