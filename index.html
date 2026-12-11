@@ -1512,7 +1512,8 @@
     projectId: "secretdrop-app-ddfea",
     storageBucket: "secretdrop-app-ddfea.firebasestorage.app",
     messagingSenderId: "1016455068990",
-    appId: "1:1016455068990:web:cdb54b14b7a6998997006f"
+    appId: "1:1016455068990:web:cdb54b14b7a6998997006f",
+    firestoreDatabaseId: "(default)"
   };
 
   const FIREBASE_ENABLED = Boolean(firebaseConfig.projectId && firebaseConfig.apiKey);
@@ -1997,10 +1998,16 @@ function stopShareListener() {
     async init() {
       if (this._db) return this._db;
       const { initializeApp } = await import('https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js');
-      const { getFirestore } = await import('https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js');
+      const { initializeFirestore } = await import('https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js');
 
       const app = initializeApp(firebaseConfig);
-      this._db = getFirestore(app);
+      this._db = initializeFirestore(app, {
+        // Force long polling — avoids WebChannel stream failures behind
+        // proxies / CDNs such as GitHub Pages.
+        experimentalForceLongPolling: true,
+        // Optional: let the SDK fall back automatically if long polling fails.
+        experimentalAutoDetectLongPolling: true
+      });
       return this._db;
     },
 
