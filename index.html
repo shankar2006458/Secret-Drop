@@ -1925,14 +1925,14 @@
       const doc = snapshot.docs[0];
       return { id: doc.id, ...doc.data() };
     },
-
+    
     async consume(id) {
       const db = await this.init();
       const { doc, runTransaction } = await import('https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js');
 
       const docRef = doc(db, 'secrets', id);
 
-      return await runTransaction(db, async (tx) => {
+      const updated = await runTransaction(db, async (tx) => {
         const snap = await tx.get(docRef);
         if (!snap.exists()) return null;
 
@@ -1941,13 +1941,27 @@
         if (record.expiresAt && Date.now() >= record.expiresAt) return null;
         if (record.maxViews > 0 && record.views >= record.maxViews) return null;
 
-        const newViews = record.views + 1;
+        const newViews = (record.views || 0) + 1;
         const newStatus = (record.maxViews > 0 && newViews >= record.maxViews) ? 'used' : 'active';
 
         tx.update(docRef, { views: newViews, status: newStatus });
 
         return { ...record, id, views: newViews, status: newStatus };
       });
+
+      // ✅ Keep the local mirror in sync so History and Home stats reflect the new view count.
+      if (updated) {
+        try {
+          const local = LocalDB.findById(id);
+          if (local) {
+            local.views  = updated.views;
+            local.status = updated.status;
+            LocalDB.upsert(local);
+          }
+        } catch (_) {}
+      }
+
+      return updated;
     },
 
     async remove(id, token) {
