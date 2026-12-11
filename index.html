@@ -2002,11 +2002,7 @@ function stopShareListener() {
 
       const app = initializeApp(firebaseConfig);
       this._db = initializeFirestore(app, {
-        // Force long polling — avoids WebChannel stream failures behind
-        // proxies / CDNs such as GitHub Pages.
-        experimentalForceLongPolling: true,
-        // Optional: let the SDK fall back automatically if long polling fails.
-        experimentalAutoDetectLongPolling: true
+        experimentalForceLongPolling: true
       });
       return this._db;
     },
