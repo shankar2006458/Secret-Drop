@@ -1851,6 +1851,34 @@
     }
   };
 
+  async function refreshLocalRecordFromFirestore(id) {
+  if (!FIREBASE_ENABLED) return false;
+  try {
+    const db = await FirebaseService.init();
+    const { doc, getDoc } = await import('https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js');
+    const snap = await getDoc(doc(db, 'secrets', id));
+    if (!snap.exists()) return false;
+    const data = snap.data();
+    const local = LocalDB.findById(id);
+    if (local && (local.views !== data.views || local.status !== data.status)) {
+      local.views  = data.views;
+      local.status = data.status;
+      LocalDB.upsert(local);
+      return true;
+    }
+  } catch (e) {
+    console.warn('SecretDrop: sync failed for', id, e);
+  }
+  return false;
+}
+
+async function syncHistoryFromFirestore() {
+  if (!FIREBASE_ENABLED) return;
+  const ids = Object.keys(LocalDB.all());
+  if (!ids.length) return;
+  await Promise.all(ids.map(refreshLocalRecordFromFirestore));
+}
+
   /* ---- Firebase adapter (activated only when firebaseConfig is filled) ---- */
   const FirebaseService = {
     _db: null,
@@ -1925,7 +1953,7 @@
       const doc = snapshot.docs[0];
       return { id: doc.id, ...doc.data() };
     },
-    
+
     async consume(id) {
       const db = await this.init();
       const { doc, runTransaction } = await import('https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js');
@@ -2155,7 +2183,12 @@
 
     window.scrollTo(0, 0);
 
-    if (name === 'history') renderHistory();
+    if (name === 'history') {
+      renderHistory();                                   // instant render with cached data
+      syncHistoryFromFirestore().then(() => {
+        if (currentScreen === 'history') renderHistory(); // re-render after server sync
+      });
+    }
     if (name === 'home') renderHome();
     if (name === 'create') restoreCreateDraft();
     if (name === 'settings') updateStorageInfo();
