@@ -1879,6 +1879,118 @@ async function syncHistoryFromFirestore() {
   await Promise.all(ids.map(refreshLocalRecordFromFirestore));
 }
 
+// ---- Real-time Firestore listeners ----
+
+let _unsubHistory = [];
+let _unsubShare = null;
+let _historyListenerGen = 0;
+let _shareListenerGen = 0;
+
+async function startHistoryListener() {
+  if (!FIREBASE_ENABLED) return;
+  stopHistoryListener();
+
+  const myGen = ++_historyListenerGen;
+
+  const ids = Object.keys(LocalDB.all());
+  if (!ids.length) return;
+
+  try {
+    const db = await FirebaseService.init();
+    const { collection, query, where, onSnapshot, documentId } =
+      await import('https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js');
+
+    if (myGen !== _historyListenerGen) return;   // superseded by a newer call
+
+    // Firestore 'in' supports max 30 IDs per query — chunk for larger stores.
+    for (let i = 0; i < ids.length; i += 30) {
+      const chunk = ids.slice(i, i + 30);
+      const q = query(collection(db, 'secrets'), where(documentId(), 'in', chunk));
+
+      const unsub = onSnapshot(q, (snapshot) => {
+        let changed = false;
+        snapshot.forEach(docSnap => {
+          const data = docSnap.data();
+          const local = LocalDB.findById(docSnap.id);
+          if (local && (local.views !== data.views || local.status !== data.status)) {
+            local.views  = data.views;
+            local.status = data.status;
+            LocalDB.upsert(local);
+            changed = true;
+          }
+        });
+        if (changed) {
+          if (currentScreen === 'history') renderHistory();
+          if (currentScreen === 'home')    renderHome();
+        }
+      }, (e) => console.warn('SecretDrop: history listener error', e));
+
+      _unsubHistory.push(unsub);
+    }
+  } catch (e) {
+    console.warn('SecretDrop: could not start history listener', e);
+  }
+}
+
+function stopHistoryListener() {
+  _historyListenerGen++;   // invalidate any in-flight start
+  _unsubHistory.forEach(u => { try { u(); } catch (_) {} });
+  _unsubHistory = [];
+}
+
+async function startShareListener(id) {
+  if (!FIREBASE_ENABLED || !id) return;
+  stopShareListener();
+
+  const myGen = ++_shareListenerGen;
+
+  try {
+    const db = await FirebaseService.init();
+    const { doc, onSnapshot } =
+      await import('https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js');
+
+    if (myGen !== _shareListenerGen) return;
+
+    _unsubShare = onSnapshot(doc(db, 'secrets', id), (snap) => {
+      if (!snap.exists()) return;
+      const data = snap.data();
+
+      const local = LocalDB.findById(id);
+      if (local) {
+        local.views  = data.views;
+        local.status = data.status;
+        LocalDB.upsert(local);
+      }
+      if (currentScreen !== 'share') return;
+
+      // Update the visible Share-screen fields live
+      const merged = { ...(local || {}), ...data, id };
+
+      const remEl = $('#share-remaining');
+      if (remEl) {
+        remEl.textContent = merged.maxViews > 0
+          ? String(Math.max(0, merged.maxViews - merged.views))
+          : 'Unlimited';
+      }
+
+      const statusEl = $('#share-status');
+      if (statusEl) {
+        const st = computeStatus(merged);
+        const meta = STATUS_META[st] || STATUS_META.missing;
+        statusEl.innerHTML =
+          `<span class="inline-flex items-center h-6 px-2.5 rounded-lg border text-[11px] font-medium ${meta.cls}">${meta.label}</span>`;
+      }
+    }, (e) => console.warn('SecretDrop: share listener error', e));
+  } catch (e) {
+    console.warn('SecretDrop: could not start share listener', e);
+  }
+}
+
+function stopShareListener() {
+  _shareListenerGen++;     // invalidate any in-flight start
+  if (_unsubShare) { try { _unsubShare(); } catch (_) {} _unsubShare = null; }
+}
+
   /* ---- Firebase adapter (activated only when firebaseConfig is filled) ---- */
   const FirebaseService = {
     _db: null,
@@ -2184,10 +2296,21 @@ async function syncHistoryFromFirestore() {
     window.scrollTo(0, 0);
 
     if (name === 'history') {
-      renderHistory();                                   // instant render with cached data
-      syncHistoryFromFirestore().then(() => {
-        if (currentScreen === 'history') renderHistory(); // re-render after server sync
-      });
+      renderHistory();
+    }
+
+    // Live sync while Home or History is visible
+    if (name === 'home' || name === 'history') {
+      startHistoryListener();
+    } else {
+      stopHistoryListener();
+    }
+
+    // Live sync for the currently shared secret
+    if (name === 'share') {
+      startShareListener(UIState.get('lastShareId', ''));
+    } else {
+      stopShareListener();
     }
     if (name === 'home') renderHome();
     if (name === 'create') restoreCreateDraft();
@@ -2836,13 +2959,13 @@ async function syncHistoryFromFirestore() {
       : 'Unlimited';
     $('#share-status').innerHTML = statusPill(status);
 
+    // Persist the ID BEFORE navigating so startShareListener picks up the right one.
+    UIState.patch(s => ({ ...s, lastShareId: record.id }));
+
     go('share');
 
     // Render QR after the screen is visible so the canvas has layout.
     renderQr(buildShareLink(record.accessCode));
-
-    // Persist so a refresh returns to this share screen
-    UIState.patch(s => ({ ...s, lastShareId: record.id }));
 
     refreshIcons();
   }
@@ -3320,7 +3443,7 @@ async function syncHistoryFromFirestore() {
     renderHomeRecent();
     renderHomeStats();
     renderGreeting();
-    renderHomeTip();
+    // Tip is set once at init() — don't re-randomize on every re-render.
   }
 
   function emptyStateHtml(title, subtitle, icon = 'inbox') {
