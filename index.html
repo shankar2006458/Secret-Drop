@@ -1178,8 +1178,8 @@
           <button id="btn-clear-history" class="w-full flex items-center gap-3.5 px-5 py-4 text-left hover:bg-danger/[.06] transition">
             <i data-lucide="trash-2" class="w-[18px] h-[18px] text-danger shrink-0"></i>
             <div class="flex-1 min-w-0">
-              <p class="text-[14px] text-danger">Clear all local data</p>
-              <p class="text-[11.5px] text-white/35 mt-0.5">Removes secrets, drafts and preferences</p>
+              <p class="text-[14px] text-danger">Delete everything</p>
+              <p class="text-[11.5px] text-white/35 mt-0.5">Revokes all secrets on the server and clears this device</p>
             </div>
             <i data-lucide="chevron-right" class="w-4 h-4 text-white/25"></i>
           </button>
@@ -1211,7 +1211,7 @@
         </div>
 
         <p class="text-[11.5px] text-white/20 text-center mt-4 leading-relaxed px-4">
-          Everything is stored on this device. Clearing browser data erases it — there is no cloud backup.
+          Encrypted records live on the server; access codes and preferences live on this device only. "Delete everything" wipes both.
         </p>
       </section>
 
@@ -1551,6 +1551,21 @@
   const encoder = new TextEncoder();
   const decoder = new TextDecoder();
 
+  /* Keeps the Share screen's delete button in sync with the record status. */
+  function updateShareDeleteButton(record) {
+    const btn = $('#btn-delete-secret');
+    if (!btn) return;
+
+    const isDeleted = record && computeStatus(record) === 'deleted';
+
+    btn.innerHTML = isDeleted
+      ? '<i data-lucide="trash-2" class="w-[18px] h-[18px]"></i> Permanently delete'
+      : '<i data-lucide="trash-2" class="w-[18px] h-[18px]"></i> Delete secret';
+
+    btn.classList.toggle('btn-danger', true);   // stays red in both states
+    refreshIcons();
+  }
+
   function refreshIcons() {
     if (window.lucide && typeof window.lucide.createIcons === 'function') {
       window.lucide.createIcons();
@@ -1767,6 +1782,12 @@
       all[rec.id] = rec;
       return this.saveAll(all);
     },
+    deleteById(id) {
+      const all = this.all();
+      if (!(id in all)) return false;
+      delete all[id];
+      return this.saveAll(all);
+    },
     clear() {
       try { localStorage.removeItem(RECORDS_KEY); } catch (_) {}
     }
@@ -1849,6 +1870,16 @@
       record.salt = '';
       LocalDB.upsert(record);
       return true;
+    },
+
+    /** Hard delete: erases the record from the server (if any) and locally. */
+    async purge(id, token) {
+      if (FIREBASE_ENABLED) return FirebaseService.purge(id, token);
+
+      const record = LocalDB.findById(id);
+      if (!record) return false;
+      if (record.deleteToken !== token) return false;
+      return LocalDB.deleteById(id);
     }
   };
 
@@ -1981,6 +2012,9 @@ async function startShareListener(id) {
         statusEl.innerHTML =
           `<span class="inline-flex items-center h-6 px-2.5 rounded-lg border text-[11px] font-medium ${meta.cls}">${meta.label}</span>`;
       }
+
+      // Keep the delete button label in sync live
+      updateShareDeleteButton(merged);
     }, (e) => console.warn('SecretDrop: share listener error', e));
   } catch (e) {
     console.warn('SecretDrop: could not start share listener', e);
@@ -2135,6 +2169,33 @@ function stopShareListener() {
         LocalDB.upsert(local);
       }
 
+      return true;
+    },
+
+    /**
+     * Hard delete — removes the Firestore document completely.
+     * Only allowed when the record was already soft-deleted (see the
+     * Firestore rules in Step 7).
+     */
+    async purge(id, token) {
+      const db = await this.init();
+      const { doc, getDoc, deleteDoc } =
+        await import('https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js');
+
+      const docRef = doc(db, 'secrets', id);
+      const snap = await getDoc(docRef);
+
+      // Already gone server-side → just clean up the local mirror.
+      if (!snap.exists()) {
+        LocalDB.deleteById(id);
+        return true;
+      }
+
+      const record = snap.data();
+      if (record.deleteToken !== token) return false;
+
+      await deleteDoc(docRef);
+      LocalDB.deleteById(id);
       return true;
     }
   };
@@ -2961,6 +3022,7 @@ function stopShareListener() {
       ? String(Math.max(0, record.maxViews - record.views))
       : 'Unlimited';
     $('#share-status').innerHTML = statusPill(status);
+    updateShareDeleteButton(record);
 
     // Persist the ID BEFORE navigating so startShareListener picks up the right one.
     UIState.patch(s => ({ ...s, lastShareId: record.id }));
@@ -3036,10 +3098,47 @@ function stopShareListener() {
   async function handleDeleteSecret() {
     if (!currentShareRecord) return;
 
+    const status = computeStatus(currentShareRecord);
+
+    /* ============ STAGE 2 : already revoked → hard delete ============ */
+    if (status === 'deleted') {
+      const onServer = FIREBASE_ENABLED;
+
+      const confirmed = await confirmDialog({
+        title: onServer ? 'Delete permanently?' : 'Remove from this device?',
+        message: onServer
+          ? 'This secret is already revoked, but the encrypted record still exists on the server. Delete it permanently? This cannot be undone.'
+          : 'This secret is already revoked. Remove the leftover record from this device?',
+        confirmText: onServer ? 'Delete forever' : 'Remove',
+        cancelText: 'Keep it',
+        danger: true
+      });
+      if (!confirmed) return;
+
+      try {
+        stopShareListener();
+        const ok = await Service.purge(currentShareRecord.id, currentShareRecord.deleteToken);
+        if (!ok) {
+          toast('Delete failed — invalid delete token.', 'error');
+          return;
+        }
+        currentShareRecord = null;
+        UIState.patch(s => { delete s.lastShareId; return s; });
+        toast(onServer ? 'Secret permanently deleted.' : 'Removed from this device.', 'success');
+        go('history');
+      } catch (err) {
+        console.error('[SecretDrop] purge failed:', err);
+        toast('Server delete failed. Please try again.', 'error');
+      }
+      return;
+    }
+
+    /* ============ STAGE 1 : soft delete ============ */
     const confirmed = await confirmDialog({
       title: 'Delete this secret?',
-      message: 'The message will be revoked immediately and the access code will stop working. This cannot be undone.',
+      message: 'The code will stop working immediately. The encrypted record stays on the server until you delete it permanently.',
       confirmText: 'Delete',
+      cancelText: 'Cancel',
       danger: true
     });
     if (!confirmed) return;
@@ -3050,10 +3149,15 @@ function stopShareListener() {
         toast('Could not delete the secret.', 'error');
         return;
       }
-      currentShareRecord = null;
-      UIState.patch(s => { delete s.lastShareId; return s; });
-      toast('Secret deleted.', 'success');
-      go('home');
+      // Mirror the wipe locally so the UI reflects the new state immediately
+      currentShareRecord.status = 'deleted';
+      currentShareRecord.ciphertext = '';
+      currentShareRecord.iv = '';
+      currentShareRecord.salt = '';
+
+      toast('Secret deleted. You can now remove it permanently.', 'success');
+      // Re-render so the button relabels and the status pill updates
+      showShareScreen(currentShareRecord);
     } catch (err) {
       console.error('[SecretDrop] delete failed:', err);
       toast('Could not delete the secret.', 'error');
@@ -3539,7 +3643,7 @@ function stopShareListener() {
             </button>
             <button class="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg text-[12px] font-medium text-danger/75 hover:text-danger hover:bg-danger/10 transition ml-auto"
                     data-action="delete">
-              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Delete
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> ${status === 'deleted' ? 'Permanently delete' : 'Delete'}
             </button>
           </div>
         </div>
@@ -3736,17 +3840,55 @@ function stopShareListener() {
           go('unlock');
 
         } else if (action === 'delete') {
+          const status = computeStatus(record);
+
+          /* ============ STAGE 2 : already revoked → hard delete ============ */
+          if (status === 'deleted') {
+            const onServer = FIREBASE_ENABLED;
+
+            const confirmed = await confirmDialog({
+              title: onServer ? 'Delete permanently?' : 'Remove from this device?',
+              message: onServer
+                ? 'This secret is already revoked, but the encrypted record still exists on the server. Delete it permanently? This cannot be undone.'
+                : 'This secret is already revoked. Remove the leftover record from this device?',
+              confirmText: onServer ? 'Delete forever' : 'Remove',
+              cancelText: 'Keep it',
+              danger: true
+            });
+            if (!confirmed) return;
+
+            try {
+              const ok = await Service.purge(record.id, record.deleteToken);
+              if (!ok) {
+                toast('Delete failed — invalid delete token.', 'error');
+                return;
+              }
+              toast(onServer ? 'Secret permanently deleted.' : 'Removed from this device.', 'success');
+              renderHistory();
+            } catch (err) {
+              console.error('[SecretDrop] history purge failed:', err);
+              toast('Server delete failed. Please try again.', 'error');
+            }
+            return;
+          }
+
+          /* ============ STAGE 1 : soft delete ============ */
           const confirmed = await confirmDialog({
             title: 'Delete this secret?',
-            message: 'The message will be revoked immediately and the access code will stop working. This cannot be undone.',
+            message: 'The code will stop working immediately. The encrypted record stays on the server until you delete it permanently.',
             confirmText: 'Delete',
+            cancelText: 'Cancel',
             danger: true
           });
           if (!confirmed) return;
+
           try {
             const ok = await Service.remove(record.id, record.deleteToken);
-            toast(ok ? 'Secret deleted.' : 'Could not delete the secret.', ok ? 'success' : 'error');
-            renderHistory();
+            toast(
+              ok ? 'Secret deleted. You can now remove it permanently.' : 'Could not delete the secret.',
+              ok ? 'success' : 'error'
+            );
+            renderHistory();   // ← re-renders the card so its button now says "Permanently delete"
           } catch (err) {
             console.error('[SecretDrop] history delete failed:', err);
             toast('Could not delete the secret.', 'error');
@@ -4151,26 +4293,56 @@ function stopShareListener() {
   }
 
   async function handleClearHistory() {
+    const records = LocalDB.list();
+    const activeCount = records.filter(r => computeStatus(r) === 'active').length;
+    const total = records.length;
+
     const confirmed = await confirmDialog({
-      title: 'Clear all local data?',
-      message: 'This removes every saved access code, draft and preference from this device. ' +
-               'In Local Device Mode the encrypted messages stored on this device are deleted too and cannot be recovered. ' +
-               'Messages already shared keep working as long as the receiver has the code.',
-      confirmText: 'Clear everything',
+      title: FIREBASE_ENABLED ? 'Delete everything?' : 'Clear all local data?',
+      message: FIREBASE_ENABLED
+        ? `This will permanently revoke ${activeCount} active secret${activeCount === 1 ? '' : 's'} and delete all ${total} record${total === 1 ? '' : 's'} from the server, then clear all local data on this device. Access codes you've already shared will stop working immediately. This cannot be undone.`
+        : 'This removes every saved access code, draft and preference from this device. The messages cannot be recovered.',
+      confirmText: FIREBASE_ENABLED ? 'Delete everything' : 'Clear everything',
+      cancelText: 'Cancel',
       danger: true
     });
     if (!confirmed) return;
 
+    /* ---- Stage 1: revoke + purge every record on the server ---- */
+    if (FIREBASE_ENABLED && records.length > 0) {
+      toast(`Deleting ${records.length} secret${records.length === 1 ? '' : 's'}…`, 'info');
+
+      let failed = 0;
+      for (const rec of records) {
+        try {
+          // Soft-delete first — required so the delete rule (status=='deleted') passes
+          if (rec.status !== 'deleted') {
+            await Service.remove(rec.id, rec.deleteToken);
+          }
+          // Then hard-delete the Firestore document
+          const ok = await Service.purge(rec.id, rec.deleteToken);
+          if (!ok) failed++;
+        } catch (err) {
+          console.warn('[SecretDrop] clear-all: failed for', rec.id, err);
+          failed++;
+        }
+      }
+
+      if (failed > 0) {
+        console.warn(`[SecretDrop] clear-all: ${failed} secret(s) could not be deleted from server`);
+      }
+    }
+
+    /* ---- Stage 2: clear everything local ---- */
     LocalDB.clear();
     UIState.clear();
 
-    // Also reset the unlock lockout
+    // Reset unlock lockout
     failedAttempts = 0;
     lockUntil = 0;
     saveLockState();
     updateAttemptsHint();
 
-    // Reset UI to defaults
     applySettings();
     updateStorageInfo();
 
@@ -4179,7 +4351,11 @@ function stopShareListener() {
     renderHomeStats();
     renderHomeTip();
     go('home');
-    toast('All local data cleared.', 'success');
+
+    toast(
+      FIREBASE_ENABLED ? 'All secrets deleted and local data cleared.' : 'All local data cleared.',
+      'success'
+    );
   }
 
   /* --------------------------------------------------------------------------
